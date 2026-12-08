@@ -10,16 +10,14 @@
 <br>
 
 <p align="center">
-  <em>The farm calls.</em>
+  <em>"The farm calls."</em>
 </p>
 
-Farm & Charm expands farming by adding more steps and structure.<br>
-You prepare soil, care for crops, process ingredients, and cook proper food.<br>
+Farm & Charm adds more steps between field and table: you prepare the soil, care for your crops, process the ingredients and cook full meals.<br>
 <br>
-The path from field to table becomes more defined.<br>
-Nothing happens instantly.<br>
+Fertilize your fields, set up sprinklers and scarecrows, load the harvest onto a cart, grind the meat and let the Cooking Pot simmer.<br>
 <br>
-Farm & Charm is the Farming & Food Core of the Let’s Do collection and serves as the foundation for related food mods.
+Other food mods in the Let’s Do collection build on Farm & Charm.
 
 <br><br>
 
@@ -31,9 +29,7 @@ Farm & Charm is the Farming & Food Core of the Let’s Do collection and serves 
 - Scarecrows
 - Feeding Troughs
 - New grains and fruit varieties
-- Practical Carts for transporting harvests
-
-Farming becomes something you return to over time.
+- Carts for transporting harvests
 
 <br>
 
@@ -44,8 +40,6 @@ Farming becomes something you return to over time.
 - Tea and hearty dishes
 - Dedicated food for the animals on your farmstead
 
-Growing, processing, and cooking belong together.
-
 <br>
 
 ## Decorative Elements
@@ -55,14 +49,6 @@ Growing, processing, and cooking belong together.
 - Additions that are partly functional and partly atmospheric
 
 <br><br>
-
-<p align="center">
-  <strong>Farm slowly.</strong><br>
-  <strong>Cook properly.</strong><br>
-  <strong>Build something that lasts.</strong>
-</p>
-
-<br>
 
 <p align="center">
   <em>Dedicated to MissLilitu</em>
@@ -91,8 +77,6 @@ All textures are original Farm & Charm artwork.
 ## Support & Community
 
 <p align="center">
-  Let’s Do grows through its community.<br>
-  <br>
   <a href="https://github.com/Let-s-Do-Collection/Let-s-Do-Collection">GitHub</a> •
   <a href="https://discord.gg/Jb2bgpYr">Discord</a> •
   <a href="https://www.patreon.com/c/u78595058">Patreon</a>

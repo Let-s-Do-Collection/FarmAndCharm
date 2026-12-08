@@ -1,3 +1,17 @@
+[1.1.31]
+
+**Changed**
+* Cooked Cod and Cooked Salmon are now called Roasted Cod and Roasted Salmon, so they no longer share a name with the vanilla fish (Thanks to Brun333rp)
+* Updated the Brazilian Portuguese translation (Thanks to Brun333rp)
+* The Sweets effect description now names its bonuses: movement speed, attack speed and attack damage
+* The config tooltips for Chicken Wrapped in Bacon with Noodles now use the full dish name
+
+**Fixed**
+* The Plow and the Seeder now work when a horse or donkey pulls them while you ride it (Thanks to H0tage)
+* The German translation now has correct grammar in several tooltips and one advancement title
+
+***
+
 [1.1.30]
 
 **Added**

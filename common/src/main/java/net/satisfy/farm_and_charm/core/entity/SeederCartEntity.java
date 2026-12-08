@@ -221,7 +221,7 @@ public class SeederCartEntity extends AbstractCartEntity implements MenuProvider
         if (this.level().isClientSide) {
             return;
         }
-        if (!(this.getPulling() instanceof Player) && !(this.getPulling() instanceof AbstractHorse)) {
+        if (!(this.getPulling() instanceof Player) && !(this.getPulling() instanceof AbstractHorse && this.getCartDriver() != null)) {
             return;
         }
         if (Math.abs(this.getX() - prevX) < 1.0E-4 && Math.abs(this.getZ() - prevZ) < 1.0E-4) {

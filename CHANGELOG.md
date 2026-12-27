@@ -1,3 +1,33 @@
+[1.1.32]
+
+**Added**
+* The pressure of the Water Sprinkler now makes a real difference: High Pressure reaches further, Pulsing Pressure helps your crops grow now and then, and Steady Pressure works like before
+* Ropes now hang down to the ground when placed above farmland, and Tomatoes can be planted right into them. The Rope stays when you break the plant
+* Cooking Pot and Roaster now also work with all other Let's Do Stoves
+* On NeoForge, pipes and Create now work with the Chicken Coop, Feeding Trough, Pet Bowl, Mincer, Crafting Bowl, Cooking Pot, Roaster and Stove
+* A Cauldron with lava now heats a Cooking Pot or Roaster
+* Cleavers now support Better Combat
+* Datapacks can now set the cooking time of each Cooking Pot, Roaster and Stove recipe with `cookingtime` in ticks. Recipes without it take as long as before
+* Mozzarella from Candlelight is now part of Farm & Charm. It is made from milk and water in the Crafting Bowl. Why? Pizza. 
+* You can now open and close the Stove Door. Right click with an empty hand!
+
+**Changed**
+* A Campfire now has to burn to heat a Cooking Pot or Roaster. Keep in mind that Water Sprinklers put out Campfires in their range though! 
+* Dogs and cats now wait a minute between two meals, so they no longer empty the whole Pet Bowl at once. My cat (Ginny) would never do that...
+* Hoppers now only put fuel into the fuel slot of the Stove and no longer pull ingredients out of the Crafting Bowl
+* Cooking Pot, Roaster, Crafting Bowl, Mincer and Tea Jugs can now be placed on blocks without a solid face
+* Other mods now recognize the Pitchfork as a hoe, Wild Corn as a tall flower and Bacon, Lamb Ham, Minced Beef and Chicken Parts as meat
+
+**Fixed**
+* The last piece of Dog or Cat Food no longer disappears when you put it into the Pet Bowl
+* The Pet Bowl no longer looks empty while there is still food in it
+* A Water Sprinkler turned off with redstone no longer keeps watering your field
+* The Crafting Bowl no longer uses up a whole stack of ingredients for a single result when a Hopper fills it
+* Cooking Pot and Roaster no longer keep smoking and sizzling after the fire goes out
+* Crops now work with Serene Seasons and Fabric Seasons _again_
+
+***
+
 [1.1.31]
 
 **Changed**

@@ -21,10 +21,12 @@ import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import org.joml.Vector3f;
 
 public class DogEatFromBowlGoal extends Goal {
+    private static final int MEAL_COOLDOWN = 1200;
     private final Wolf dog;
     private BlockPos targetBowl;
     private Vector3f targetVec;
     private int eatTicks;
+    private long nextMealTime;
     private ItemStack foodStack;
 
     public DogEatFromBowlGoal(Wolf dog) {
@@ -33,7 +35,7 @@ public class DogEatFromBowlGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!dog.isTame() || dog.isOrderedToSit()) return false;
+        if (!dog.isTame() || dog.isOrderedToSit() || dog.level().getGameTime() < nextMealTime) return false;
 
         Level level = dog.level();
         BlockPos dogPos = dog.blockPosition();
@@ -121,16 +123,12 @@ public class DogEatFromBowlGoal extends Goal {
 
             if (eatTicks == 40) {
                 bowl.decreaseFood();
+                nextMealTime = level.getGameTime() + MEAL_COOLDOWN;
                 ((BowlAccessor.StayNearBowl) dog).farmAndCharm$setStayCenter(targetBowl);
 
                 if (!level.isClientSide) {
                     ((ServerLevel) level).sendParticles(ParticleTypes.HEART, dog.getX(), dog.getY() + 0.5F, dog.getZ(), 3, 0.3, 0.3, 0.3, 0.01);
                     level.playSound(null, dog.blockPosition(), SoundEvents.WOLF_HOWL, dog.getSoundSource(), 0.4F, 0.4F);
-
-                    BlockState old = level.getBlockState(targetBowl);
-                    if (old.getBlock() instanceof PetBowlBlock && old.hasProperty(PetBowlBlock.FOOD_TYPE)) {
-                        level.setBlockAndUpdate(targetBowl, old.setValue(PetBowlBlock.FOOD_TYPE, GeneralUtil.FoodType.NONE));
-                    }
                 }
             }
         }

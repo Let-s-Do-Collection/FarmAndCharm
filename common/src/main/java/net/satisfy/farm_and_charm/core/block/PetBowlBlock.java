@@ -110,13 +110,13 @@ public class PetBowlBlock extends FacingBlock implements EntityBlock {
             if (state.getValue(FOOD_TYPE) == GeneralUtil.FoodType.NONE) {
                 GeneralUtil.FoodType type = getFoodType(heldItem);
                 if (type != GeneralUtil.FoodType.NONE) {
+                    ItemStack food = heldItem.copyWithCount(1);
                     level.setBlock(pos, state.setValue(FOOD_TYPE, type), 3);
                     if (!player.getAbilities().instabuild) {
                         heldItem.shrink(1);
                     }
-                    entity.setItem(0, new ItemStack(heldItem.getItem()));
-
-                    entity.onFed(heldItem);
+                    entity.onFed(food);
+                    entity.setItem(0, food);
                     return ItemInteractionResult.SUCCESS;
                 }
             }

@@ -21,10 +21,12 @@ import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import org.joml.Vector3f;
 
 public class CatEatFromBowlGoal extends Goal {
+    private static final int MEAL_COOLDOWN = 1200;
     private final Cat cat;
     private BlockPos targetBowl;
     private Vector3f targetVec;
     private int eatTicks;
+    private long nextMealTime;
     private ItemStack foodStack;
 
     public CatEatFromBowlGoal(Cat cat) {
@@ -33,7 +35,7 @@ public class CatEatFromBowlGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!cat.isTame() || cat.isOrderedToSit()) return false;
+        if (!cat.isTame() || cat.isOrderedToSit() || cat.level().getGameTime() < nextMealTime) return false;
 
         Level level = cat.level();
         BlockPos catPos = cat.blockPosition();
@@ -121,16 +123,12 @@ public class CatEatFromBowlGoal extends Goal {
 
             if (eatTicks == 40) {
                 bowl.decreaseFood();
+                nextMealTime = level.getGameTime() + MEAL_COOLDOWN;
                 ((BowlAccessor.FedTracker) cat).farmAndCharm$$markAsFed();
 
                 if (!level.isClientSide) {
                     ((ServerLevel) level).sendParticles(ParticleTypes.HEART, cat.getX(), cat.getY() + 0.5F, cat.getZ(), 3, 0.3, 0.3, 0.3, 0.01);
                     level.playSound(null, cat.blockPosition(), SoundEvents.CAT_PURR, cat.getSoundSource(), 1.0F, 1.0F);
-
-                    BlockState old = level.getBlockState(targetBowl);
-                    if (old.getBlock() instanceof PetBowlBlock && old.hasProperty(PetBowlBlock.FOOD_TYPE)) {
-                        level.setBlockAndUpdate(targetBowl, old.setValue(PetBowlBlock.FOOD_TYPE, GeneralUtil.FoodType.NONE));
-                    }
                 }
             }
         }

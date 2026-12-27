@@ -52,33 +52,41 @@ public class ChickenCoopBlockEntity extends BlockEntity implements WorldlyContai
             int ticks = chickenTag.getInt(KEY_COOP_TIME) - 1;
             if (ticks <= 0) {
                 chickenTag.remove(KEY_COOP_TIME);
-                Entity chicken = EntityType.CHICKEN.create(level);
-                if (chicken instanceof Chicken spawned) {
-                    int coopCooldown = 20 * 60 * (4 + level.getRandom().nextInt(2));
-                    CompoundTag toLoad = chickenTag.copy();
-                    toLoad.remove(KEY_UUID);
-                    toLoad.remove(KEY_UUID_MOST);
-                    toLoad.remove(KEY_UUID_LEAST);
-                    toLoad.remove(KEY_CAPTURED_UUID);
-                    spawned.load(toLoad);
-                    spawned.setHealth(spawned.getMaxHealth());
-                    spawned.setInvisible(false);
-                    spawned.setNoAi(false);
-                    spawned.setSilent(false);
-                    if (spawned instanceof ChickenCoopAccess coopChicken) {
-                        coopChicken.farmAndCharm$setCoopCooldown(coopCooldown);
-                    }
-                    BlockPos spawnPos = findSafeSpawnPosition(level, pos);
-                    spawned.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, spawned.getYRot(), spawned.getXRot());
-                    level.addFreshEntity(spawned);
-                    iterator.remove();
-                    coop.setChanged();
-                    level.sendBlockUpdated(pos, coop.getBlockState(), coop.getBlockState(), 3);
-                }
+                releaseChicken(level, pos, chickenTag);
+                iterator.remove();
+                coop.setChanged();
+                level.sendBlockUpdated(pos, coop.getBlockState(), coop.getBlockState(), 3);
             } else {
                 chickenTag.putInt(KEY_COOP_TIME, ticks);
             }
         }
+    }
+
+    private static void releaseChicken(Level level, BlockPos pos, CompoundTag tag) {
+        CompoundTag toLoad = tag.copy();
+        toLoad.remove(KEY_UUID);
+        toLoad.remove(KEY_UUID_MOST);
+        toLoad.remove(KEY_UUID_LEAST);
+        toLoad.remove(KEY_CAPTURED_UUID);
+        Chicken spawned = createStoredChicken(level, toLoad);
+        if (spawned == null) return;
+        spawned.setHealth(spawned.getMaxHealth());
+        spawned.setInvisible(false);
+        spawned.setNoAi(false);
+        spawned.setSilent(false);
+        if (spawned instanceof ChickenCoopAccess coopChicken) {
+            coopChicken.farmAndCharm$setCoopCooldown(20 * 60 * (4 + level.getRandom().nextInt(2)));
+        }
+        BlockPos spawnPos = findSafeSpawnPosition(level, pos);
+        spawned.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, spawned.getYRot(), spawned.getXRot());
+        level.addFreshEntity(spawned);
+    }
+
+    private static Chicken createStoredChicken(Level level, CompoundTag tag) {
+        Entity stored = EntityType.by(tag).map(type -> type.create(level)).orElse(null);
+        Chicken chicken = stored instanceof Chicken match ? match : EntityType.CHICKEN.create(level);
+        if (chicken != null) chicken.load(tag);
+        return chicken;
     }
 
     private static BlockPos findSafeSpawnPosition(Level level, BlockPos center) {
@@ -138,26 +146,7 @@ public class ChickenCoopBlockEntity extends BlockEntity implements WorldlyContai
         if (this.level == null || this.level.isClientSide) return;
         for (CompoundTag tag : new ArrayList<>(storedChickens)) {
             tag.remove(KEY_COOP_TIME);
-            Entity chicken = EntityType.CHICKEN.create(level);
-            if (chicken instanceof Chicken spawned) {
-                int coopCooldown = 20 * 60 * (4 + level.getRandom().nextInt(2));
-                CompoundTag toLoad = tag.copy();
-                toLoad.remove(KEY_UUID);
-                toLoad.remove(KEY_UUID_MOST);
-                toLoad.remove(KEY_UUID_LEAST);
-                toLoad.remove(KEY_CAPTURED_UUID);
-                spawned.load(toLoad);
-                spawned.setHealth(spawned.getMaxHealth());
-                spawned.setInvisible(false);
-                spawned.setNoAi(false);
-                spawned.setSilent(false);
-                if (spawned instanceof ChickenCoopAccess coopChicken) {
-                    coopChicken.farmAndCharm$setCoopCooldown(coopCooldown);
-                }
-                BlockPos spawnPos = findSafeSpawnPosition(level, worldPosition);
-                spawned.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, spawned.getYRot(), spawned.getXRot());
-                level.addFreshEntity(spawned);
-            }
+            releaseChicken(level, worldPosition, tag);
         }
         storedChickens.clear();
         setChanged();

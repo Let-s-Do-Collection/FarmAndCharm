@@ -25,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class PetBowlBlockEntity extends BlockEntity implements WorldlyContainer, TextEditableBlockEntity {
+    private static final int MAX_FOOD = 4;
     private final NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
     private boolean updatingState = false;
     private boolean fedDog;
@@ -42,8 +43,10 @@ public class PetBowlBlockEntity extends BlockEntity implements WorldlyContainer,
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
+        ItemStack current = getItem(slot);
         return (stack.is(ObjectRegistry.DOG_FOOD.get()) || stack.is(ObjectRegistry.CAT_FOOD.get()))
-                && getItem(slot).getCount() < 4;
+                && (current.isEmpty() || ItemStack.isSameItemSameComponents(current, stack))
+                && current.getCount() < MAX_FOOD;
     }
 
     @Override
@@ -87,19 +90,13 @@ public class PetBowlBlockEntity extends BlockEntity implements WorldlyContainer,
 
     @Override
     public void setItem(int slot, @NotNull ItemStack stack) {
-        if (stack.isEmpty()) {
-            items.set(slot, ItemStack.EMPTY);
-        } else {
-            ItemStack current = items.get(slot);
-            if (current.isEmpty()) {
-                items.set(slot, stack.copy());
-            } else if (ItemStack.isSameItemSameComponents(current, stack)) {
-                int newCount = Math.min(4, current.getCount() + stack.getCount());
-                current.setCount(newCount);
-                items.set(slot, current);
-            }
-        }
+        items.set(slot, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(Math.min(MAX_FOOD, stack.getCount())));
         setChanged();
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return MAX_FOOD;
     }
 
     @Override

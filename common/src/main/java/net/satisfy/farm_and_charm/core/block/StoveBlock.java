@@ -42,20 +42,26 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.farm_and_charm.core.block.entity.StoveBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.SoundEventRegistry;
+import net.satisfy.farm_and_charm.core.registry.TagRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class StoveBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    private static final double DOOR_BOTTOM = 7.0 / 16.0;
+    private static final double DOOR_TOP = 13.0 / 16.0;
+    private static final double DOOR_SIDE = 2.0 / 16.0;
 
     public StoveBlock(Properties settings) {
         super(settings);
-        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(OPEN, false));
     }
 
     @Override
@@ -69,6 +75,12 @@ public class StoveBlock extends Block implements EntityBlock {
                 }
                 return InteractionResult.sidedSuccess(world.isClientSide());
             }
+        }
+        if (canToggleDoor(world, pos, state, player, hit)) {
+            if (!world.isClientSide) {
+                setDoorOpen(world, pos, state, !state.getValue(OPEN), player);
+            }
+            return InteractionResult.sidedSuccess(world.isClientSide());
         }
         if (entity instanceof MenuProvider factory) {
             player.openMenu(factory);
@@ -145,6 +157,34 @@ public class StoveBlock extends Block implements EntityBlock {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
+    public static boolean canToggleDoor(Level world, BlockPos pos, BlockState state, Player player, BlockHitResult hit) {
+        return player.getMainHandItem().isEmpty()
+                && !player.isSecondaryUseActive()
+                && state.is(TagRegistry.STOVES_WITH_DOOR)
+                && !state.getValue(LIT)
+                && isDoorHit(pos, state, hit)
+                && world.getBlockEntity(pos) instanceof StoveBlockEntity stove
+                && !stove.isDoorBlocked();
+    }
+
+    private static boolean isDoorHit(BlockPos pos, BlockState state, BlockHitResult hit) {
+        if (hit.getDirection() != state.getValue(FACING)) {
+            return false;
+        }
+        Vec3 local = hit.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
+        double across = hit.getDirection().getAxis() == Direction.Axis.X ? local.z : local.x;
+        return local.y >= DOOR_BOTTOM && local.y <= DOOR_TOP && across >= DOOR_SIDE && across <= 1.0 - DOOR_SIDE;
+    }
+
+    public static void setDoorOpen(Level world, BlockPos pos, BlockState state, boolean open, @Nullable Player player) {
+        if (state.getValue(OPEN) == open) {
+            return;
+        }
+        world.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_CLIENTS);
+        world.playSound(null, pos, open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 0.8F + world.random.nextFloat() * 0.1F);
+        world.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+    }
+
     private static boolean isGrillHit(StoveBlockEntity stove, BlockHitResult hit) {
         return hit.getDirection() == Direction.UP && stove.isGrillFree();
     }
@@ -186,7 +226,7 @@ public class StoveBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, OPEN);
     }
 
     @Override

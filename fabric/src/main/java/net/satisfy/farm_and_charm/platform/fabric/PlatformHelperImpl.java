@@ -144,6 +144,18 @@ public class PlatformHelperImpl {
         return config().infoTooltips.showScarecrowInfo;
     }
 
+    public static boolean showStoveInfo() {
+        return config().infoTooltips.showStoveInfo;
+    }
+
+    public static boolean showCookingPotInfo() {
+        return config().infoTooltips.showCookingPotInfo;
+    }
+
+    public static boolean showRoasterInfo() {
+        return config().infoTooltips.showRoasterInfo;
+    }
+
     public static int getIronCleaverChops() {
         return config().kitchen.ironCleaverChops;
     }
@@ -236,6 +248,7 @@ public class PlatformHelperImpl {
             case "potato_soup" -> food.potatoSoupNutrition;
             case "pasta_with_onion_sauce" -> food.pastaWithOnionSauceNutrition;
             case "corn_grits" -> food.cornGritsNutrition;
+            case "mozzarella" -> food.mozzarellaNutrition;
             case "oatmeal_with_strawberries" -> food.oatmealWithStrawberriesNutrition;
             case "sausage_with_oat_patty" -> food.sausageWithOatPattyNutrition;
             case "lamb_with_corn" -> food.lambWithCornNutrition;
@@ -270,6 +283,7 @@ public class PlatformHelperImpl {
             case "potato_soup" -> food.potatoSoupSaturation;
             case "pasta_with_onion_sauce" -> food.pastaWithOnionSauceSaturation;
             case "corn_grits" -> food.cornGritsSaturation;
+            case "mozzarella" -> food.mozzarellaSaturation;
             case "oatmeal_with_strawberries" -> food.oatmealWithStrawberriesSaturation;
             case "sausage_with_oat_patty" -> food.sausageWithOatPattySaturation;
             case "lamb_with_corn" -> food.lambWithCornSaturation;

@@ -49,6 +49,9 @@ public class FarmAndCharmNeoForgeConfig {
     public static final ModConfigSpec.BooleanValue SHOW_SILO_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_WATER_SPRINKLER_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_SCARECROW_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_STOVE_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_COOKING_POT_INFO;
+    public static final ModConfigSpec.BooleanValue SHOW_ROASTER_INFO;
     public static final ModConfigSpec.BooleanValue INFO_TOOLTIPS_NEED_DUNGAREES;
     public static final ModConfigSpec.IntValue CHICKEN_EFFECT_TICK_INTERVAL;
     public static final ModConfigSpec.IntValue CHICKEN_EFFECT_EGG_CHANCE;
@@ -95,6 +98,8 @@ public class FarmAndCharmNeoForgeConfig {
     public static final ModConfigSpec.DoubleValue PASTA_WITH_ONION_SAUCE_SATURATION;
     public static final ModConfigSpec.IntValue CORN_GRITS_NUTRITION;
     public static final ModConfigSpec.DoubleValue CORN_GRITS_SATURATION;
+    public static final ModConfigSpec.IntValue MOZZARELLA_NUTRITION;
+    public static final ModConfigSpec.DoubleValue MOZZARELLA_SATURATION;
     public static final ModConfigSpec.IntValue OATMEAL_WITH_STRAWBERRIES_NUTRITION;
     public static final ModConfigSpec.DoubleValue OATMEAL_WITH_STRAWBERRIES_SATURATION;
     public static final ModConfigSpec.IntValue SAUSAGE_WITH_OAT_PATTY_NUTRITION;
@@ -157,6 +162,9 @@ public class FarmAndCharmNeoForgeConfig {
     public static boolean showSiloInfo = true;
     public static boolean showWaterSprinklerInfo = true;
     public static boolean showScarecrowInfo = true;
+    public static boolean showStoveInfo = true;
+    public static boolean showCookingPotInfo = true;
+    public static boolean showRoasterInfo = true;
     public static boolean infoTooltipsNeedDungarees = false;
     public static int chickenEffectTickInterval = 120;
     public static int chickenEffectEggChance = 20;
@@ -203,6 +211,8 @@ public class FarmAndCharmNeoForgeConfig {
     public static double pastaWithOnionSauceSaturation = 0.6;
     public static int cornGritsNutrition = 6;
     public static double cornGritsSaturation = 0.5;
+    public static int mozzarellaNutrition = 3;
+    public static double mozzarellaSaturation = 0.4;
     public static int oatmealWithStrawberriesNutrition = 5;
     public static double oatmealWithStrawberriesSaturation = 0.5;
     public static int sausageWithOatPattyNutrition = 13;
@@ -240,7 +250,7 @@ public class FarmAndCharmNeoForgeConfig {
         builder.pop();
 
         builder.comment("Sprinklers and the timber well.").push("Water");
-        WATER_SPRINKLER_RANGE = builder.comment("Radius in blocks that a water sprinkler keeps watered.").defineInRange("waterSprinklerRange", 8, 1, 16);
+        WATER_SPRINKLER_RANGE = builder.comment("Radius in blocks that a water sprinkler keeps watered. High pressure reaches 1.5 times as far, up to 16 blocks.").defineInRange("waterSprinklerRange", 8, 1, 16);
         WELL_GROUNDWATER_DEPTH = builder.comment("How many blocks below the well it searches for a water source.").defineInRange("wellGroundwaterDepth", 6, 1, 32);
         WELL_RAIN_FILL_CHANCE = builder.comment("Chance in percent per random tick that rain fills the well a bit.").defineInRange("wellRainFillChance", 17, 0, 100);
         builder.pop();
@@ -279,6 +289,9 @@ public class FarmAndCharmNeoForgeConfig {
         SHOW_SILO_INFO = builder.comment("Shows an info tooltip when looking at the silo.").define("showSiloInfo", true);
         SHOW_WATER_SPRINKLER_INFO = builder.comment("Shows an info tooltip when looking at the water sprinkler.").define("showWaterSprinklerInfo", true);
         SHOW_SCARECROW_INFO = builder.comment("Shows an info tooltip when looking at the scarecrow.").define("showScarecrowInfo", true);
+        SHOW_STOVE_INFO = builder.comment("Shows an info tooltip when looking at food on the stove.").define("showStoveInfo", true);
+        SHOW_COOKING_POT_INFO = builder.comment("Shows an info tooltip when looking at the cooking pot.").define("showCookingPotInfo", true);
+        SHOW_ROASTER_INFO = builder.comment("Shows an info tooltip when looking at the roaster.").define("showRoasterInfo", true);
         INFO_TOOLTIPS_NEED_DUNGAREES = builder.comment("Info tooltips only show while wearing Dungarees.").define("needDungarees", false);
         builder.pop();
 
@@ -343,6 +356,8 @@ public class FarmAndCharmNeoForgeConfig {
         PASTA_WITH_ONION_SAUCE_SATURATION = STARTUP_BUILDER.comment("Saturation given by Pasta with Onion Sauce, multiplied with its hunger points.").defineInRange("pastaWithOnionSauceSaturation", 0.6, 0.0, 2.0);
         CORN_GRITS_NUTRITION = STARTUP_BUILDER.comment("Hunger points restored by Corn Grits. 2 points = 1 drumstick.").defineInRange("cornGritsNutrition", 6, 0, 20);
         CORN_GRITS_SATURATION = STARTUP_BUILDER.comment("Saturation given by Corn Grits, multiplied with its hunger points.").defineInRange("cornGritsSaturation", 0.5, 0.0, 2.0);
+        MOZZARELLA_NUTRITION = STARTUP_BUILDER.comment("Hunger points restored by Mozzarella. 2 points = 1 drumstick.").defineInRange("mozzarellaNutrition", 3, 0, 20);
+        MOZZARELLA_SATURATION = STARTUP_BUILDER.comment("Saturation given by Mozzarella, multiplied with its hunger points.").defineInRange("mozzarellaSaturation", 0.4, 0.0, 2.0);
         OATMEAL_WITH_STRAWBERRIES_NUTRITION = STARTUP_BUILDER.comment("Hunger points restored by Oatmeal with Strawberries. 2 points = 1 drumstick.").defineInRange("oatmealWithStrawberriesNutrition", 5, 0, 20);
         OATMEAL_WITH_STRAWBERRIES_SATURATION = STARTUP_BUILDER.comment("Saturation given by Oatmeal with Strawberries, multiplied with its hunger points.").defineInRange("oatmealWithStrawberriesSaturation", 0.5, 0.0, 2.0);
         SAUSAGE_WITH_OAT_PATTY_NUTRITION = STARTUP_BUILDER.comment("Hunger points restored by Sausage with Oat Patty. 2 points = 1 drumstick.").defineInRange("sausageWithOatPattyNutrition", 13, 0, 20);
@@ -424,6 +439,9 @@ public class FarmAndCharmNeoForgeConfig {
         showSiloInfo = SHOW_SILO_INFO.get();
         showWaterSprinklerInfo = SHOW_WATER_SPRINKLER_INFO.get();
         showScarecrowInfo = SHOW_SCARECROW_INFO.get();
+        showStoveInfo = SHOW_STOVE_INFO.get();
+        showCookingPotInfo = SHOW_COOKING_POT_INFO.get();
+        showRoasterInfo = SHOW_ROASTER_INFO.get();
         infoTooltipsNeedDungarees = INFO_TOOLTIPS_NEED_DUNGAREES.get();
         chickenEffectTickInterval = CHICKEN_EFFECT_TICK_INTERVAL.get();
         chickenEffectEggChance = CHICKEN_EFFECT_EGG_CHANCE.get();
@@ -473,6 +491,8 @@ public class FarmAndCharmNeoForgeConfig {
         pastaWithOnionSauceSaturation = PASTA_WITH_ONION_SAUCE_SATURATION.get();
         cornGritsNutrition = CORN_GRITS_NUTRITION.get();
         cornGritsSaturation = CORN_GRITS_SATURATION.get();
+        mozzarellaNutrition = MOZZARELLA_NUTRITION.get();
+        mozzarellaSaturation = MOZZARELLA_SATURATION.get();
         oatmealWithStrawberriesNutrition = OATMEAL_WITH_STRAWBERRIES_NUTRITION.get();
         oatmealWithStrawberriesSaturation = OATMEAL_WITH_STRAWBERRIES_SATURATION.get();
         sausageWithOatPattyNutrition = SAUSAGE_WITH_OAT_PATTY_NUTRITION.get();

@@ -14,9 +14,15 @@ import java.util.Optional;
 
 public class RoasterDisplay extends BasicDisplay {
     public static final CategoryIdentifier<RoasterDisplay> ROASTER_DISPLAY = CategoryIdentifier.of(FarmAndCharm.MOD_ID, "roaster_display");
+    private final int cookingTime;
 
     public RoasterDisplay(RoasterRecipe recipe) {
         super(createInputs(recipe), List.of(EntryIngredients.of(recipe.getResultItem(BasicDisplay.registryAccess()))), Optional.empty());
+        this.cookingTime = recipe.getCookingTime();
+    }
+
+    public int getCookingTime() {
+        return this.cookingTime;
     }
 
     private static List<EntryIngredient> createInputs(RoasterRecipe recipe) {

@@ -18,12 +18,21 @@ import org.jetbrains.annotations.NotNull;
 
 
 public class StoveRecipe implements Recipe<RecipeInput> {
+    public static final int DEFAULT_COOKING_TIME = 240;
+    private static final int MAX_COOKING_TIME = Short.MAX_VALUE;
+
     protected final NonNullList<Ingredient> inputs;
     protected final ItemStack output;
     protected final float experience;
     private final boolean requiresLearning;
+    private final int cookingTime;
 
     public StoveRecipe(NonNullList<Ingredient> inputs, ItemStack output, float experience, boolean requiresLearning) {
+        this(inputs, output, experience, requiresLearning, DEFAULT_COOKING_TIME);
+    }
+
+    public StoveRecipe(NonNullList<Ingredient> inputs, ItemStack output, float experience, boolean requiresLearning, int cookingTime) {
+        this.cookingTime = cookingTime;
         this.inputs = inputs;
         this.output = output;
         this.experience = experience;
@@ -57,6 +66,10 @@ public class StoveRecipe implements Recipe<RecipeInput> {
 
     public @NotNull ResourceLocation getId() {
         return RecipeTypeRegistry.STOVE_RECIPE_TYPE.getId();
+    }
+
+    public int getCookingTime() {
+        return this.cookingTime;
     }
 
     public float getExperience() {
@@ -93,7 +106,8 @@ public class StoveRecipe implements Recipe<RecipeInput> {
                 }, DataResult::success).forGetter(StoveRecipe::getIngredients),
                 ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
                 Codec.FLOAT.fieldOf("experience").forGetter(StoveRecipe::getExperience),
-                Codec.BOOL.fieldOf("requiresLearning").forGetter(StoveRecipe::requiresLearning)
+                Codec.BOOL.fieldOf("requiresLearning").forGetter(StoveRecipe::requiresLearning),
+                Codec.intRange(1, MAX_COOKING_TIME).optionalFieldOf("cookingtime", DEFAULT_COOKING_TIME).forGetter(StoveRecipe::getCookingTime)
                 ).apply(instance, StoveRecipe::new)
         );
 
@@ -107,7 +121,8 @@ public class StoveRecipe implements Recipe<RecipeInput> {
             ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryFriendlyByteBuf);
             float experience = registryFriendlyByteBuf.readFloat();
             boolean requiresLearning = registryFriendlyByteBuf.readBoolean();
-            return new StoveRecipe(nonNullList, itemStack, experience, requiresLearning);
+            int cookingTime = registryFriendlyByteBuf.readVarInt();
+            return new StoveRecipe(nonNullList, itemStack, experience, requiresLearning, cookingTime);
         }
 
         public static void toNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf, StoveRecipe recipe) {
@@ -119,6 +134,7 @@ public class StoveRecipe implements Recipe<RecipeInput> {
             ItemStack.STREAM_CODEC.encode(registryFriendlyByteBuf, recipe.output);
             registryFriendlyByteBuf.writeFloat(recipe.experience);
             registryFriendlyByteBuf.writeBoolean(recipe.requiresLearning);
+            registryFriendlyByteBuf.writeVarInt(recipe.cookingTime);
         }
 
         @Override

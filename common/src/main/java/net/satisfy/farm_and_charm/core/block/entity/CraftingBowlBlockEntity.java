@@ -165,7 +165,7 @@ public class CraftingBowlBlockEntity extends RandomizableContainerBlockEntity im
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return true;
+        return index == 4 || !this.isIngredient(stack);
     }
 
     private ItemStack getRemainderItem(ItemStack stack) {
@@ -334,7 +334,7 @@ public class CraftingBowlBlockEntity extends RandomizableContainerBlockEntity im
         Optional<CraftingBowlRecipe> recipe = this.findRecipe(level);
         if (recipe.isEmpty()) return;
         for (int i = 0; i < 4; i++) {
-            this.setItem(i, getRemainderItem(this.getItem(i)));
+            this.consumeIngredient(level, pos, i);
         }
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 0.7F);
         level.playSound(null, pos, SoundEvents.HONEY_BLOCK_PLACE, SoundSource.BLOCKS, 0.5F, 1.2F);
@@ -346,6 +346,30 @@ public class CraftingBowlBlockEntity extends RandomizableContainerBlockEntity im
             this.experience.add(recipe.get().getExperience());
             this.experience.award(serverLevel, Vec3.atCenterOf(pos));
         }
+    }
+
+    private void consumeIngredient(Level level, BlockPos pos, int slot) {
+        ItemStack stack = this.getItem(slot);
+        if (stack.isEmpty()) return;
+        ItemStack remainder = getRemainderItem(stack);
+        if (stack.getCount() == 1) {
+            this.setItem(slot, remainder);
+            return;
+        }
+        this.setItem(slot, stack.copyWithCount(stack.getCount() - 1));
+        if (!remainder.isEmpty()) {
+            Block.popResource(level, pos, remainder);
+        }
+    }
+
+    private boolean isIngredient(ItemStack stack) {
+        if (this.level == null) return true;
+        for (RecipeHolder<CraftingBowlRecipe> holder : this.level.getRecipeManager().getAllRecipesFor(RecipeTypeRegistry.CRAFTING_BOWL_RECIPE_TYPE.get())) {
+            for (Ingredient ingredient : holder.value().getIngredients()) {
+                if (ingredient.test(stack)) return true;
+            }
+        }
+        return false;
     }
 
     private void sprayIngredients(ServerLevel server, BlockPos pos, int amount) {

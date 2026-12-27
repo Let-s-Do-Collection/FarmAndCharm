@@ -60,7 +60,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<StoveBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource {
-    public static final int TOTAL_COOKING_TIME = 240;
+    public static final int TOTAL_COOKING_TIME = StoveRecipe.DEFAULT_COOKING_TIME;
     public static final int GRILL_SLOTS = 4;
     protected static final int[] INGREDIENT_SLOTS = {1, 2, 3};
     protected int burnTime;
@@ -132,6 +132,16 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
         } else {
             return new int[]{4};
         }
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot != getOutputSlot() && (slot != 4 || getTotalBurnTime(stack) > 0);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return slot == getOutputSlot();
     }
 
     @Override
@@ -242,6 +252,10 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
 
         this.setChanged();
         return true;
+    }
+
+    public boolean isDoorBlocked() {
+        return false;
     }
 
     public boolean isGrillFree() {
@@ -446,9 +460,14 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
             }
         }
 
+        if (recipe.isPresent() && this.cookTimeTotal != recipe.get().getCookingTime()) {
+            this.cookTimeTotal = recipe.get().getCookingTime();
+            this.cookTime = 0;
+        }
+
         if (this.isBurning() && recipe.isPresent() && canCraft(recipe.get(), access)) {
             ++this.cookTime;
-            if (this.cookTime == cookTimeTotal) {
+            if (this.cookTime >= this.cookTimeTotal) {
                 this.cookTime = 0;
                 craft(recipe.get(), access);
                 dirty = true;
@@ -703,6 +722,7 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
     @Override
     public void setItem(int slot, ItemStack stack) {
         final ItemStack stackInSlot = this.inventory.get(slot);
+        boolean sameItem = !stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, stackInSlot);
         boolean dirty = !stack.isEmpty() && ItemStack.isSameItem(stack, stackInSlot) && ItemStack.matches(stack, stackInSlot);
         this.inventory.set(slot, stack);
         if (stack.getCount() > this.getMaxStackSize()) {
@@ -721,9 +741,11 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
             this.manuallyExtinguished = false;
         }
 
-        if (isIngredientSlot && !dirty) {
+        if (isIngredientSlot && !sameItem) {
             this.cookTimeTotal = TOTAL_COOKING_TIME;
             this.cookTime = 0;
+        }
+        if (isIngredientSlot && !dirty) {
             this.setChanged();
         }
     }

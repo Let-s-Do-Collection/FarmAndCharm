@@ -1,9 +1,13 @@
 package net.satisfy.farm_and_charm.core.util;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
+import net.satisfy.farm_and_charm.core.registry.TagRegistry;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -47,6 +51,16 @@ public class GeneralUtil {
         }
 
         return unmatched.isEmpty();
+    }
+
+    public static boolean isHeatSource(BlockState state) {
+        if (!state.is(TagRegistry.ALLOWS_COOKING)) return false;
+        return !state.is(BlockTags.CAMPFIRES) || !state.hasProperty(BlockStateProperties.LIT) || state.getValue(BlockStateProperties.LIT);
+    }
+
+    public static boolean hasSupportBelow(LevelReader level, BlockPos pos) {
+        BlockPos below = pos.below();
+        return Block.canSupportCenter(level, below, Direction.UP) || Block.isFaceFull(level.getBlockState(below).getShape(level, below), Direction.UP);
     }
 
     public enum FoodType implements StringRepresentable {

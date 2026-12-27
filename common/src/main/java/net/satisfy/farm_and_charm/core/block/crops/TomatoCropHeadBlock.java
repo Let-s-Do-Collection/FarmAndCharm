@@ -99,7 +99,7 @@ public class TomatoCropHeadBlock extends ClimbingCropBlock implements Bonemealab
                         .setValue(TomatoCropBodyBlock.AGE, state.getValue(AGE))
                         .setValue(SUPPORTED, supported);
                 level.setBlock(pos, body, 2);
-                level.setBlockAndUpdate(up, this.defaultBlockState().setValue(AGE, 0).setValue(SUPPORTED, supported));
+                level.setBlockAndUpdate(up, this.defaultBlockState().setValue(AGE, 0).setValue(SUPPORTED, true));
                 return;
             }
 
@@ -121,7 +121,7 @@ public class TomatoCropHeadBlock extends ClimbingCropBlock implements Bonemealab
                     .setValue(TomatoCropBodyBlock.AGE, state.getValue(AGE))
                     .setValue(SUPPORTED, supported);
             level.setBlock(pos, body, 2);
-            level.setBlockAndUpdate(up, this.defaultBlockState().setValue(AGE, 0).setValue(SUPPORTED, supported));
+            level.setBlockAndUpdate(up, this.defaultBlockState().setValue(AGE, 0).setValue(SUPPORTED, true));
             return;
         }
 

@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
 
@@ -68,9 +69,7 @@ public class TeaJugBlock extends FacingBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
-        VoxelShape shape = world.getBlockState(pos.below()).getShape(world, pos.below());
-        Direction direction = Direction.UP;
-        return Block.isFaceFull(shape, direction);
+        return GeneralUtil.hasSupportBelow(world, pos);
     }
 
     @Override

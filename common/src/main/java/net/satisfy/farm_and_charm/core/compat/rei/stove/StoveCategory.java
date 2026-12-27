@@ -12,7 +12,6 @@ import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.network.chat.Component;
-import net.satisfy.farm_and_charm.core.block.entity.StoveBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
 
 import java.text.DecimalFormat;
@@ -24,7 +23,7 @@ public class StoveCategory implements DisplayCategory<StoveDisplay> {
     @Override
     public List<Widget> setupDisplay(StoveDisplay display, Rectangle bounds) {
         Point startPoint = new Point(bounds.getCenterX() - 41, bounds.y + 10);
-        int cookingTime = StoveBlockEntity.TOTAL_COOKING_TIME;
+        int cookingTime = display.getCookingTime();
         List<Widget> widgets = Lists.newArrayList();
         widgets.add(Widgets.createRecipeBase(bounds));
         DecimalFormat df = new DecimalFormat("###.##");

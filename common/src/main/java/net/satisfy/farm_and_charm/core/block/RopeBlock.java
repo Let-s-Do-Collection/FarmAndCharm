@@ -8,6 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +29,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.satisfy.farm_and_charm.core.block.crops.ClimbingCropBlock;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -44,6 +47,9 @@ public class RopeBlock extends Block {
     public static final BooleanProperty DOWN = BooleanProperty.create("down");
     public static final BooleanProperty SUPPORTING_ROPE_KNOT = BooleanProperty.create("supporting_rope_knot");
     public static final BooleanProperty ROPE_KNOT = BooleanProperty.create("rope_knot");
+    public static final BooleanProperty HANGING = BooleanProperty.create("hanging");
+
+    private static final int MAX_HANGING_LENGTH = 4;
 
     private static final VoxelShape CONNECTION_NORTH = Block.box(7, 11, 0, 9, 13, 7);
     private static final VoxelShape CONNECTION_SOUTH = Block.box(7, 11, 9, 9, 13, 16);
@@ -67,7 +73,8 @@ public class RopeBlock extends Block {
                 .setValue(DOWN, false)
                 .setValue(CENTER_PIECE, false)
                 .setValue(SUPPORTING_ROPE_KNOT, false)
-                .setValue(ROPE_KNOT, false));
+                .setValue(ROPE_KNOT, false)
+                .setValue(HANGING, false));
     }
 
     @Override
@@ -77,7 +84,7 @@ public class RopeBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, CENTER_PIECE, SUPPORTING_ROPE_KNOT, ROPE_KNOT);
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, CENTER_PIECE, SUPPORTING_ROPE_KNOT, ROPE_KNOT, HANGING);
     }
 
     @Override
@@ -89,6 +96,10 @@ public class RopeBlock extends Block {
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
+
+        if (!ctx.isSecondaryUseActive() && level.getBlockState(pos.above()).getBlock() instanceof RopeBlock && isAboveFarmland(level, pos)) {
+            return getHangingState(level, pos);
+        }
 
         boolean north = canConnectTo(level, pos.north(), Direction.SOUTH);
         boolean south = canConnectTo(level, pos.south(), Direction.NORTH);
@@ -128,7 +139,7 @@ public class RopeBlock extends Block {
     @Override
     public @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (direction.getAxis().isHorizontal() || direction.getAxis().isVertical()) {
-            boolean conn = canConnectTo(level, neighborPos, direction.getOpposite());
+            boolean conn = !(state.getValue(HANGING) && direction.getAxis().isHorizontal()) && canConnectTo(level, neighborPos, direction.getOpposite());
             state = state.setValue(prop(direction), conn);
             if (direction == Direction.UP) {
                 boolean topSupport = neighbor.isFaceSturdy(level, neighborPos, Direction.DOWN);
@@ -169,7 +180,59 @@ public class RopeBlock extends Block {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (state.getValue(HANGING)) {
+            BlockPos above = pos.above();
+            BlockState aboveState = level.getBlockState(above);
+            return aboveState.getBlock() instanceof RopeBlock || aboveState.isFaceSturdy(level, above, Direction.DOWN);
+        }
         return hasFixedAnchor(level, pos);
+    }
+
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
+        return !state.getValue(ROPE_KNOT)
+                && ctx.getItemInHand().getItem() instanceof BlockItem item
+                && item.getBlock() instanceof ClimbingCropBlock crop
+                && crop.defaultBlockState().canSurvive(ctx.getLevel(), ctx.getClickedPos());
+    }
+
+    public BlockState getHangingState(LevelAccessor level, BlockPos pos) {
+        BlockPos above = pos.above();
+        return this.defaultBlockState()
+                .setValue(HANGING, true)
+                .setValue(CENTER_PIECE, true)
+                .setValue(UP, canConnectTo(level, above, Direction.DOWN))
+                .setValue(DOWN, canConnectTo(level, pos.below(), Direction.UP))
+                .setValue(SUPPORTING_ROPE_KNOT, level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN));
+    }
+
+    public void hangDown(Level level, BlockPos pos, @Nullable Player player, ItemStack ropes) {
+        if (!isAboveFarmland(level, pos)) return;
+        boolean free = player != null && player.hasInfiniteMaterials();
+        BlockPos below = pos.below();
+        while (!(level.getBlockState(below).getBlock() instanceof FarmBlock) && (free || !ropes.isEmpty())) {
+            BlockState state = level.getBlockState(below);
+            BlockState roped = null;
+            if (state.isAir()) {
+                roped = getHangingState(level, below);
+            } else if (state.getBlock() instanceof ClimbingCropBlock && !state.getValue(ClimbingCropBlock.SUPPORTED)) {
+                roped = state.setValue(ClimbingCropBlock.SUPPORTED, true);
+            }
+            if (roped != null) {
+                level.setBlock(below, roped, Block.UPDATE_ALL);
+                if (!free) ropes.shrink(1);
+            }
+            below = below.below();
+        }
+    }
+
+    private static boolean isAboveFarmland(LevelReader level, BlockPos pos) {
+        for (int i = 1; i <= MAX_HANGING_LENGTH + 1; i++) {
+            BlockState state = level.getBlockState(pos.below(i));
+            if (state.getBlock() instanceof FarmBlock) return true;
+            if (!state.isAir() && !(state.getBlock() instanceof ClimbingCropBlock) && !(state.getBlock() instanceof RopeBlock)) return false;
+        }
+        return false;
     }
 
     private boolean hasFixedAnchor(LevelReader level, BlockPos start) {
@@ -180,9 +243,12 @@ public class RopeBlock extends Block {
         while (!queue.isEmpty() && steps < 256) {
             BlockPos p = queue.poll();
             if (!seen.add(p)) continue;
+            boolean hanging = isHanging(level.getBlockState(p));
             for (Direction d : Direction.values()) {
+                if (hanging && d != Direction.UP) continue;
                 BlockPos n = p.relative(d);
                 BlockState s = level.getBlockState(n);
+                if (d != Direction.UP && isHanging(s)) continue;
                 if (s.getBlock() instanceof RopeKnotBlock) return true;
                 if (s.getBlock() instanceof RopeBlock) {
                     if (!seen.contains(n)) queue.add(n);
@@ -197,6 +263,10 @@ public class RopeBlock extends Block {
             steps++;
         }
         return false;
+    }
+
+    private static boolean isHanging(BlockState state) {
+        return state.getBlock() instanceof RopeBlock && state.getValue(HANGING);
     }
 
     private boolean hasNoConnection(BlockState state) {
@@ -216,7 +286,7 @@ public class RopeBlock extends Block {
 
     private boolean canConnectTo(LevelAccessor level, BlockPos neighborPos, Direction dirTowardNeighbor) {
         BlockState blockState = level.getBlockState(neighborPos);
-        if (blockState.getBlock() instanceof RopeBlock) return true;
+        if (blockState.getBlock() instanceof RopeBlock) return dirTowardNeighbor.getAxis().isVertical() || !blockState.getValue(HANGING);
         if (blockState.getBlock() instanceof RopeKnotBlock) return true;
         if (blockState.getBlock() instanceof ClimbingCropBlock) {
             return dirTowardNeighbor == Direction.DOWN || dirTowardNeighbor == Direction.UP;
@@ -251,6 +321,7 @@ public class RopeBlock extends Block {
 
     @Override
     public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos blockPos, CollisionContext ctx) {
+        if (state.getValue(HANGING)) return Shapes.empty();
         VoxelShape shape = CONNECTION_CENTER;
         if (state.getValue(NORTH)) shape = Shapes.or(shape, CONNECTION_NORTH);
         if (state.getValue(SOUTH)) shape = Shapes.or(shape, CONNECTION_SOUTH);

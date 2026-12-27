@@ -23,7 +23,11 @@ public class WaterSprinklerInfoProvider implements BlockInfoProvider {
         if (!(state.getBlock() instanceof WaterSprinklerBlock)) {
             return List.of();
         }
-        return List.of(InfoSection.title(Component.translatable(state.getValue(WaterSprinklerBlock.PRESSURE).getTranslationKey())),
+        if (level.hasNeighborSignal(pos)) {
+            return List.of(InfoSection.title(Component.translatable("hud.farm_and_charm.sprinkler_off").withStyle(ChatFormatting.GOLD)));
+        }
+        String pressure = state.getValue(WaterSprinklerBlock.PRESSURE).getTranslationKey();
+        return List.of(InfoSection.lines(Component.translatable(pressure), List.of(Component.translatable(pressure + ".effect").withStyle(ChatFormatting.GRAY))),
                 InfoSection.title(Component.translatable("hud.farm_and_charm.sprinkler_hint").withStyle(ChatFormatting.GRAY)));
     }
 }

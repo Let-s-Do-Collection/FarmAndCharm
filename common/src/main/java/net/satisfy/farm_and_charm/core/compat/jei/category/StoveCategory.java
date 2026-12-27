@@ -18,11 +18,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.satisfy.farm_and_charm.FarmAndCharm;
 import net.satisfy.farm_and_charm.client.gui.StoveGui;
-import net.satisfy.farm_and_charm.core.block.entity.StoveBlockEntity;
 import net.satisfy.farm_and_charm.core.compat.jei.FarmAndCharmJEIPlugin;
 import net.satisfy.farm_and_charm.core.recipe.StoveRecipe;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class StoveCategory implements IRecipeCategory<StoveRecipe> {
     public static final RecipeType<StoveRecipe> STOVE = RecipeType.create(FarmAndCharm.MOD_ID, "stove", StoveRecipe.class);
@@ -34,13 +36,13 @@ public class StoveCategory implements IRecipeCategory<StoveRecipe> {
     private final IDrawable background;
     private final IDrawable icon;
     private final IDrawable burnIcon;
-    private final IDrawableAnimated arrow;
+    private final IGuiHelper helper;
+    private final Map<Integer, IDrawableAnimated> arrows = new HashMap<>();
     private final Component localizedName;
 
     public StoveCategory(IGuiHelper helper) {
         this.background = helper.createDrawable(StoveGui.BACKGROUND, WIDTH_OF, HEIGHT_OF, WIDTH, HEIGHT);
-        this.arrow = helper.drawableBuilder(StoveGui.BACKGROUND, 178, 20, 18, 25)
-                .buildAnimated(StoveBlockEntity.TOTAL_COOKING_TIME, IDrawableAnimated.StartDirection.LEFT, false);
+        this.helper = helper;
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ObjectRegistry.STOVE.get().asItem().getDefaultInstance());
         this.burnIcon = helper.createDrawable(StoveGui.BACKGROUND, 176, 0, 17, 15);
         this.localizedName = Component.translatable("rei.farm_and_charm.stove_category");
@@ -61,10 +63,15 @@ public class StoveCategory implements IRecipeCategory<StoveRecipe> {
                 .addItemStack(recipe.getResultItem(Minecraft.getInstance().level.registryAccess()));
     }
 
+    private IDrawableAnimated getArrow(int cookingTime) {
+        return this.arrows.computeIfAbsent(cookingTime, time -> this.helper.drawableBuilder(StoveGui.BACKGROUND, 178, 20, 18, 25)
+                .buildAnimated(time, IDrawableAnimated.StartDirection.LEFT, false));
+    }
+
     @Override
     public void draw(StoveRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         this.background.draw(guiGraphics);
-        arrow.draw(guiGraphics, StoveGui.ARROW_X - WIDTH_OF, StoveGui.ARROW_Y - HEIGHT_OF);
+        getArrow(recipe.getCookingTime()).draw(guiGraphics, StoveGui.ARROW_X - WIDTH_OF, StoveGui.ARROW_Y - HEIGHT_OF);
         burnIcon.draw(guiGraphics, 62 - WIDTH_OF, 49 - HEIGHT_OF);
         drawExperience(recipe, guiGraphics);
     }

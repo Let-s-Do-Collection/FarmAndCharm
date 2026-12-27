@@ -16,6 +16,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.satisfy.farm_and_charm.core.block.RopeBlock;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("unused")
 public abstract class ClimbingCropBlock extends Block {
@@ -68,7 +70,8 @@ public abstract class ClimbingCropBlock extends Block {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(getAgeProperty(), 0).setValue(SUPPORTED, false);
+        boolean supported = ctx.getLevel().getBlockState(ctx.getClickedPos()).getBlock() instanceof RopeBlock;
+        return this.defaultBlockState().setValue(getAgeProperty(), 0).setValue(SUPPORTED, supported);
     }
 
     public @NotNull BlockState getStateForAge(int age) {
@@ -119,16 +122,46 @@ public abstract class ClimbingCropBlock extends Block {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
             if (!level.isClientSide) {
-                BlockPos p = pos.above();
-                BlockState s = level.getBlockState(p);
-                while (s.getBlock() instanceof ClimbingCropBlock) {
-                    level.destroyBlock(p, true);
-                    p = p.above();
-                    s = level.getBlockState(p);
+                BlockPos top = pos;
+                while (level.getBlockState(top.above()).getBlock() instanceof ClimbingCropBlock) {
+                    top = top.above();
+                }
+                for (BlockPos p = top; p.getY() > pos.getY(); p = p.below()) {
+                    breakAndKeepRope(level, p);
                 }
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
+        super.playerDestroy(level, player, pos, state.setValue(SUPPORTED, false), blockEntity, tool);
+        if (!level.isClientSide && state.getValue(SUPPORTED)) {
+            leaveRope(level, pos);
+        }
+    }
+
+    private static void breakAndKeepRope(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ClimbingCropBlock)) return;
+        boolean supported = state.getValue(SUPPORTED);
+        if (supported) {
+            level.setBlock(pos, state.setValue(SUPPORTED, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        level.destroyBlock(pos, true);
+        if (supported) {
+            leaveRope(level, pos);
+        }
+    }
+
+    private static void leaveRope(Level level, BlockPos pos) {
+        BlockState rope = ((RopeBlock) ObjectRegistry.ROPE_BLOCK.get()).getHangingState(level, pos);
+        if (level.getBlockState(pos).isAir() && rope.canSurvive(level, pos)) {
+            level.setBlock(pos, rope, Block.UPDATE_ALL);
+        } else {
+            popResource(level, pos, new ItemStack(ObjectRegistry.ROPE.get()));
+        }
     }
 
     protected void dropFruits(Level level, BlockPos blockPos, BlockState blockState) {
@@ -145,7 +178,7 @@ public abstract class ClimbingCropBlock extends Block {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.canSurvive(level, pos)) level.destroyBlock(pos, true);
+        if (!state.canSurvive(level, pos)) breakAndKeepRope(level, pos);
     }
 
     @Override

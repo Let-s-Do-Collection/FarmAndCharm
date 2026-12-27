@@ -12,6 +12,7 @@ public class TagRegistry {
     public static final TagKey<Block> SUPPRESS_CAMPFIRE_SMOKE_PARTICLES = TagKey.create(Registries.BLOCK, FarmAndCharm.identifier("suppress_campfire_smoke_particles"));
     public static final TagKey<Block> COOKING_POTS = TagKey.create(Registries.BLOCK, FarmAndCharm.identifier("cooking_pots"));
     public static final TagKey<Block> ALLOWS_COOKING = TagKey.create(Registries.BLOCK, FarmAndCharm.identifier("allows_cooking"));
+    public static final TagKey<Block> STOVES_WITH_DOOR = TagKey.create(Registries.BLOCK, FarmAndCharm.identifier("stoves_with_door"));
     public static final TagKey<Item> FEEDING_TROUGH_FOOD = TagKey.create(Registries.ITEM, FarmAndCharm.identifier("feeding_trough_food"));
     public static final TagKey<Item> NEST_EGGS = TagKey.create(Registries.ITEM, FarmAndCharm.identifier("nest_eggs"));
     public static final TagKey<Item> CAMPFIRE_MEATS = TagKey.create(Registries.ITEM, FarmAndCharm.identifier("campfire_meats"));

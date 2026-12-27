@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.satisfy.farm_and_charm.platform.PlatformHelper;
-import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
+import net.satisfy.farm_and_charm.core.block.WaterSprinklerBlock;
 
 public interface BigCropCapable {
     int getMaxAge();
@@ -70,7 +70,7 @@ public interface BigCropCapable {
         }
 
         for (BlockPos checkPos : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 2, 2))) {
-            if (level.getBlockState(checkPos).is(ObjectRegistry.WATER_SPRINKLER.get())) return true;
+            if (WaterSprinklerBlock.isRunning(level, checkPos)) return true;
         }
 
         return false;

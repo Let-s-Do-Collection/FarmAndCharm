@@ -1,0 +1,15 @@
+{
+  "type": "farm_and_charm:crafting_bowl",
+  "ingredients": [
+    {
+      "tag": "farm_and_charm:milk"
+    },
+    {
+      "tag": "farm_and_charm:water_bottles"
+    }
+  ],
+  "result": {
+    "id": "farm_and_charm:mozzarella",
+    "count": 6
+  }
+}

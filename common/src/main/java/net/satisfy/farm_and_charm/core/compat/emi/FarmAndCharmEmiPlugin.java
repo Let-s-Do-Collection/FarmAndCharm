@@ -21,9 +21,6 @@ import net.satisfy.farm_and_charm.FarmAndCharm;
 import net.satisfy.farm_and_charm.client.gui.CookingPotGui;
 import net.satisfy.farm_and_charm.client.gui.RoasterGui;
 import net.satisfy.farm_and_charm.client.gui.StoveGui;
-import net.satisfy.farm_and_charm.core.block.entity.CookingPotBlockEntity;
-import net.satisfy.farm_and_charm.core.block.entity.RoasterBlockEntity;
-import net.satisfy.farm_and_charm.core.block.entity.StoveBlockEntity;
 import net.satisfy.farm_and_charm.core.recipe.CookingPotRecipe;
 import net.satisfy.farm_and_charm.core.recipe.CraftingBowlRecipe;
 import net.satisfy.farm_and_charm.core.recipe.CuttingBoardAssemblyRecipe;
@@ -151,7 +148,7 @@ public class FarmAndCharmEmiPlugin implements EmiPlugin {
         EmiStack output = EmiStack.of(recipe.getResultItem(access));
         return new FarmAndCharmEmiRecipe(COOKING_POT, holder.id(), MACHINE_WIDTH, MACHINE_HEIGHT, all, inputs.size(), List.of(output), (self, widgets) -> {
             widgets.addTexture(CookingPotGui.BACKGROUND, 0, 0, MACHINE_WIDTH, MACHINE_HEIGHT, OFFSET_X, OFFSET_Y);
-            widgets.addAnimatedTexture(CookingPotGui.BACKGROUND, CookingPotGui.ARROW_X - OFFSET_X, CookingPotGui.ARROW_Y - OFFSET_Y, 18, 30, 178, 15, CookingPotBlockEntity.getMaxCookingTime() * 50, true, false, false);
+            widgets.addAnimatedTexture(CookingPotGui.BACKGROUND, CookingPotGui.ARROW_X - OFFSET_X, CookingPotGui.ARROW_Y - OFFSET_Y, 18, 30, 178, 15, recipe.getCookingTime() * 50, true, false, false);
             potGrid(widgets, inputs);
             if (!container.isEmpty()) {
                 widgets.addSlot(container, 95 - OFFSET_X - 1, 55 - OFFSET_Y - 1).drawBack(false);
@@ -169,7 +166,7 @@ public class FarmAndCharmEmiPlugin implements EmiPlugin {
         EmiStack output = EmiStack.of(recipe.getResultItem(access));
         return new FarmAndCharmEmiRecipe(ROASTER, holder.id(), MACHINE_WIDTH, MACHINE_HEIGHT, all, inputs.size(), List.of(output), (self, widgets) -> {
             widgets.addTexture(RoasterGui.BACKGROUND, 0, 0, MACHINE_WIDTH, MACHINE_HEIGHT, OFFSET_X, OFFSET_Y);
-            widgets.addAnimatedTexture(RoasterGui.BACKGROUND, RoasterGui.ARROW_X - OFFSET_X, RoasterGui.ARROW_Y - OFFSET_Y, 18, 30, 178, 15, RoasterBlockEntity.getMaxRoastingTime() * 50, true, false, false);
+            widgets.addAnimatedTexture(RoasterGui.BACKGROUND, RoasterGui.ARROW_X - OFFSET_X, RoasterGui.ARROW_Y - OFFSET_Y, 18, 30, 178, 15, recipe.getCookingTime() * 50, true, false, false);
             potGrid(widgets, inputs);
             widgets.addSlot(container, 95 - OFFSET_X - 1, 55 - OFFSET_Y - 1).drawBack(false);
             widgets.addSlot(output, 124 - OFFSET_X - 1, 28 - OFFSET_Y - 1).drawBack(false).recipeContext(self);
@@ -190,7 +187,7 @@ public class FarmAndCharmEmiPlugin implements EmiPlugin {
         EmiStack output = EmiStack.of(recipe.getResultItem(access));
         return new FarmAndCharmEmiRecipe(STOVE, holder.id(), MACHINE_WIDTH, MACHINE_HEIGHT, inputs, List.of(output), (self, widgets) -> {
             widgets.addTexture(StoveGui.BACKGROUND, 0, 0, MACHINE_WIDTH, MACHINE_HEIGHT, OFFSET_X, OFFSET_Y);
-            widgets.addAnimatedTexture(StoveGui.BACKGROUND, StoveGui.ARROW_X - OFFSET_X, StoveGui.ARROW_Y - OFFSET_Y, 18, 25, 178, 20, StoveBlockEntity.TOTAL_COOKING_TIME * 50, true, false, false);
+            widgets.addAnimatedTexture(StoveGui.BACKGROUND, StoveGui.ARROW_X - OFFSET_X, StoveGui.ARROW_Y - OFFSET_Y, 18, 25, 178, 20, recipe.getCookingTime() * 50, true, false, false);
             widgets.addTexture(StoveGui.BACKGROUND, 62 - OFFSET_X, 49 - OFFSET_Y, 17, 15, 176, 0);
             for (int i = 0; i < inputs.size() && i < 3; i++) {
                 widgets.addSlot(inputs.get(i), 29 + i * 18 - OFFSET_X - 1, 18 - OFFSET_Y - 1).drawBack(false);

@@ -109,6 +109,7 @@ public class TabRegistry {
         output.accept(ObjectRegistry.DIAMOND_CLEAVER.get());
         output.accept(ObjectRegistry.NETHERITE_CLEAVER.get());
         output.accept(ObjectRegistry.BUTTER.get());
+        output.accept(ObjectRegistry.MOZZARELLA.get());
         output.accept(ObjectRegistry.YEAST.get());
         output.accept(ObjectRegistry.FLOUR.get());
         output.accept(ObjectRegistry.DOUGH.get());

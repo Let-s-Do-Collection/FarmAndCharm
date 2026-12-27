@@ -1,9 +1,11 @@
 {
   "replace": false,
   "values": [
+    "#c:allows_cooking",
     "farm_and_charm:stove",
     "minecraft:redstone_block",
     "minecraft:magma_block",
+    "minecraft:lava_cauldron",
     "#minecraft:campfires",
     {
       "id": "farmersdelight:stove",
@@ -11,6 +13,14 @@
     },
     {
       "id": "meadow:stove_tiles_wood",
+      "required": false
+    },
+    {
+      "id": "smoker:smoking_station",
+      "required": false
+    },
+    {
+      "id": "alpinewhispers:arolla_pine_smoker",
       "required": false
     }
   ]

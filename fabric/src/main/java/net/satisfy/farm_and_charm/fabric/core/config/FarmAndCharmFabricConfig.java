@@ -181,6 +181,15 @@ public class FarmAndCharmFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showScarecrowInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showStoveInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showCookingPotInfo = true;
+
+        @ConfigEntry.Gui.Tooltip
+        public boolean showRoasterInfo = true;
     }
 
     public static class EffectsSettings {
@@ -376,6 +385,13 @@ public class FarmAndCharmFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.BoundedDiscrete(min = 0, max = 20)
+        public int mozzarellaNutrition = 3;
+
+        @ConfigEntry.Gui.Tooltip
+        public float mozzarellaSaturation = 0.4f;
+
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.BoundedDiscrete(min = 0, max = 20)
         public int oatmealWithStrawberriesNutrition = 5;
 
         @ConfigEntry.Gui.Tooltip
@@ -447,6 +463,39 @@ public class FarmAndCharmFabricConfig implements ConfigData {
 
     @Override
     public void validatePostLoad() {
-        farming.rainGrowthMultiplier = Math.max(0.0f, Math.min(2.0f, farming.rainGrowthMultiplier));
+        farming.rainGrowthMultiplier = clamp(farming.rainGrowthMultiplier, 2.0f);
+        kitchen.cookingExperienceMultiplier = clamp(kitchen.cookingExperienceMultiplier, 10.0f);
+        food.oatPancakeSaturation = clamp(food.oatPancakeSaturation, 2.0f);
+        food.roastedCornSaturation = clamp(food.roastedCornSaturation, 2.0f);
+        food.potatoWithRoastMeatSaturation = clamp(food.potatoWithRoastMeatSaturation, 2.0f);
+        food.bakedLambHamSaturation = clamp(food.bakedLambHamSaturation, 2.0f);
+        food.farmersBreakfastSaturation = clamp(food.farmersBreakfastSaturation, 2.0f);
+        food.stuffedChickenSaturation = clamp(food.stuffedChickenSaturation, 2.0f);
+        food.stuffedRabbitSaturation = clamp(food.stuffedRabbitSaturation, 2.0f);
+        food.grandmothersStrawberryCakeSaturation = clamp(food.grandmothersStrawberryCakeSaturation, 2.0f);
+        food.farmersBreadSaturation = clamp(food.farmersBreadSaturation, 2.0f);
+        food.farmerSaladSaturation = clamp(food.farmerSaladSaturation, 2.0f);
+        food.goulashSaturation = clamp(food.goulashSaturation, 2.0f);
+        food.simpleTomatoSoupSaturation = clamp(food.simpleTomatoSoupSaturation, 2.0f);
+        food.barleySoupSaturation = clamp(food.barleySoupSaturation, 2.0f);
+        food.onionSoupSaturation = clamp(food.onionSoupSaturation, 2.0f);
+        food.potatoSoupSaturation = clamp(food.potatoSoupSaturation, 2.0f);
+        food.pastaWithOnionSauceSaturation = clamp(food.pastaWithOnionSauceSaturation, 2.0f);
+        food.cornGritsSaturation = clamp(food.cornGritsSaturation, 2.0f);
+        food.mozzarellaSaturation = clamp(food.mozzarellaSaturation, 2.0f);
+        food.oatmealWithStrawberriesSaturation = clamp(food.oatmealWithStrawberriesSaturation, 2.0f);
+        food.sausageWithOatPattySaturation = clamp(food.sausageWithOatPattySaturation, 2.0f);
+        food.lambWithCornSaturation = clamp(food.lambWithCornSaturation, 2.0f);
+        food.beefPattyWithVegetablesSaturation = clamp(food.beefPattyWithVegetablesSaturation, 2.0f);
+        food.barleyPattiesWithPotatoesSaturation = clamp(food.barleyPattiesWithPotatoesSaturation, 2.0f);
+        food.baconWithEggsSaturation = clamp(food.baconWithEggsSaturation, 2.0f);
+        food.chickenWrappedInBaconSaturation = clamp(food.chickenWrappedInBaconSaturation, 2.0f);
+        food.cookedSalmonSaturation = clamp(food.cookedSalmonSaturation, 2.0f);
+        food.cookedCodSaturation = clamp(food.cookedCodSaturation, 2.0f);
+        food.roastedChickenSaturation = clamp(food.roastedChickenSaturation, 2.0f);
+    }
+
+    private static float clamp(float value, float max) {
+        return Math.max(0.0f, Math.min(max, value));
     }
 }

@@ -150,7 +150,7 @@ public class MincerBlockEntity extends RandomizableContainerBlockEntity implemen
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
         ItemStack inputSlotItemStack = this.stacks.get(INPUT_SLOT);
-        return (index == INPUT_SLOT) && inputSlotItemStack.isEmpty() || (stack.is(inputSlotItemStack.getItem()) && (inputSlotItemStack.getCount() < inputSlotItemStack.getMaxStackSize()));
+        return index == INPUT_SLOT && (inputSlotItemStack.isEmpty() || (ItemStack.isSameItemSameComponents(stack, inputSlotItemStack) && inputSlotItemStack.getCount() < inputSlotItemStack.getMaxStackSize()));
     }
 
     @Override
@@ -180,7 +180,7 @@ public class MincerBlockEntity extends RandomizableContainerBlockEntity implemen
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return (direction == Direction.UP) && canPlaceItem(index, stack);
+        return false;
     }
 
     private MincerRecipe getRecipe(List<RecipeHolder<MincerRecipe>> recipes, NonNullList<ItemStack> inventory) {

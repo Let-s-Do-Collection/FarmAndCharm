@@ -179,6 +179,21 @@ public abstract class PlatformHelper {
     }
 
     @ExpectPlatform
+    public static boolean showStoveInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showCookingPotInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showRoasterInfo() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static int getIronCleaverChops() {
         throw new AssertionError();
     }

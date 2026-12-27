@@ -17,14 +17,23 @@ import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import org.jetbrains.annotations.NotNull;
 
 public class CookingPotRecipe implements Recipe<RecipeInput> {
+    public static final int DEFAULT_COOKING_TIME = 900;
+    private static final int MAX_COOKING_TIME = Short.MAX_VALUE;
+
     private final NonNullList<Ingredient> inputs;
     private final boolean containerRequired;
     private final ItemStack containerItem;
     private final ItemStack output;
     private final boolean requiresLearning;
     private final float experience;
+    private final int cookingTime;
 
     public CookingPotRecipe(NonNullList<Ingredient> inputs, boolean containerRequired, ItemStack containerItem, ItemStack output, boolean requiresLearning, float experience) {
+        this(inputs, containerRequired, containerItem, output, requiresLearning, experience, DEFAULT_COOKING_TIME);
+    }
+
+    public CookingPotRecipe(NonNullList<Ingredient> inputs, boolean containerRequired, ItemStack containerItem, ItemStack output, boolean requiresLearning, float experience, int cookingTime) {
+        this.cookingTime = cookingTime;
         this.experience = experience;
         this.inputs = inputs;
         this.containerRequired = containerRequired;
@@ -93,6 +102,10 @@ public class CookingPotRecipe implements Recipe<RecipeInput> {
         return true;
     }
 
+    public int getCookingTime() {
+        return this.cookingTime;
+    }
+
     public float getExperience() {
         return this.experience;
     }
@@ -110,7 +123,8 @@ public class CookingPotRecipe implements Recipe<RecipeInput> {
                         ItemStack.CODEC.fieldOf("container").forGetter(CookingPotRecipe::getContainerItem),
                         ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
                         Codec.BOOL.fieldOf("requiresLearning").forGetter(CookingPotRecipe::requiresLearning),
-                        Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(CookingPotRecipe::getExperience)
+                        Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(CookingPotRecipe::getExperience),
+                        Codec.intRange(1, MAX_COOKING_TIME).optionalFieldOf("cookingtime", DEFAULT_COOKING_TIME).forGetter(CookingPotRecipe::getCookingTime)
                 ).apply(instance, CookingPotRecipe::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, CookingPotRecipe> STREAM_CODEC =
@@ -125,7 +139,8 @@ public class CookingPotRecipe implements Recipe<RecipeInput> {
             ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryFriendlyByteBuf);
             boolean requiresLearning = registryFriendlyByteBuf.readBoolean();
             float experience = registryFriendlyByteBuf.readFloat();
-            return new CookingPotRecipe(nonNullList, containerRequired, containerItem, itemStack, requiresLearning, experience);
+            int cookingTime = registryFriendlyByteBuf.readVarInt();
+            return new CookingPotRecipe(nonNullList, containerRequired, containerItem, itemStack, requiresLearning, experience, cookingTime);
         }
 
         public static void toNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf, CookingPotRecipe recipe) {
@@ -139,6 +154,7 @@ public class CookingPotRecipe implements Recipe<RecipeInput> {
             ItemStack.STREAM_CODEC.encode(registryFriendlyByteBuf, recipe.output);
             registryFriendlyByteBuf.writeBoolean(recipe.requiresLearning);
             registryFriendlyByteBuf.writeFloat(recipe.experience);
+            registryFriendlyByteBuf.writeVarInt(recipe.cookingTime);
         }
 
         @Override

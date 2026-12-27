@@ -1,5 +1,8 @@
 package net.satisfy.farm_and_charm.client;
 
+import net.satisfy.farm_and_charm.core.block.entity.CookingPotBlockEntity;
+import net.satisfy.farm_and_charm.core.block.entity.RoasterBlockEntity;
+import net.satisfy.farm_and_charm.client.gui.overlay.CookingInfoProvider;
 import net.satisfy.farm_and_charm.client.gui.overlay.StoveInfoProvider;
 import net.satisfy.foundation.client.armor.ArmorModels;
 import net.satisfy.farm_and_charm.platform.PlatformHelper;
@@ -92,6 +95,8 @@ public class FarmAndCharmClient {
         BlockInfoOverlay.registerProvider(new SiloInfoProvider());
         BlockInfoOverlay.registerProvider(new MincerInfoProvider());
         BlockInfoOverlay.registerProvider(new StoveInfoProvider());
+        BlockInfoOverlay.registerProvider(new CookingInfoProvider(CookingPotBlockEntity.class, PlatformHelper::showCookingPotInfo, "hud.farm_and_charm.in_pot", "hud.farm_and_charm.cooking"));
+        BlockInfoOverlay.registerProvider(new CookingInfoProvider(RoasterBlockEntity.class, PlatformHelper::showRoasterInfo, "hud.farm_and_charm.in_roaster", "hud.farm_and_charm.roasting"));
         BlockInfoOverlay.registerProvider(new CraftingBowlInfoProvider());
         BlockInfoOverlay.registerProvider(new WaterSprinklerInfoProvider());
         BlockInfoOverlay.registerProvider(new ScarecrowInfoProvider());

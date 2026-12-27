@@ -12,6 +12,7 @@ import net.satisfy.foundation.overlay.BlockInfoSync;
 import net.satisfy.farm_and_charm.core.network.PacketHandler;
 import net.satisfy.farm_and_charm.core.registry.*;
 import net.satisfy.farm_and_charm.core.util.CartInteractionHooks;
+import net.satisfy.farm_and_charm.core.util.CookingInfo;
 import net.satisfy.foundation.rarity.FoundationRarities;
 import net.satisfy.foundation.rarity.FoundationRarity;
 import net.satisfy.foundation.entity.equipment.ZombieEquipment;
@@ -42,12 +43,13 @@ public class FarmAndCharm {
         PacketHandler.init();
         CartInteractionHooks.init();
         CleaverEvents.init();
+        CookingInfo.init();
         LifecycleEvent.SETUP.register(FarmAndCharm::registerRarities);
     }
 
     private static void registerRarities() {
         registerRarity(FoundationRarity.COMMON,
-                ObjectRegistry.YEAST, ObjectRegistry.BUTTER, ObjectRegistry.DOUGH, ObjectRegistry.RAW_PASTA, ObjectRegistry.FLOUR,
+                ObjectRegistry.YEAST, ObjectRegistry.BUTTER, ObjectRegistry.MOZZARELLA, ObjectRegistry.DOUGH, ObjectRegistry.RAW_PASTA, ObjectRegistry.FLOUR,
                 ObjectRegistry.MINCED_BEEF, ObjectRegistry.LAMB_HAM, ObjectRegistry.BACON, ObjectRegistry.CHICKEN_PARTS,
                 ObjectRegistry.COOKED_MINCED_BEEF, ObjectRegistry.COOKED_BACON, ObjectRegistry.COOKED_CHICKEN_PARTS, ObjectRegistry.COOKED_LAMB_HAM,
                 ObjectRegistry.CORN, ObjectRegistry.BARLEY, ObjectRegistry.OAT, ObjectRegistry.STRAWBERRY, ObjectRegistry.LETTUCE, ObjectRegistry.TOMATO, ObjectRegistry.ONION, ObjectRegistry.ROTTEN_TOMATO,

@@ -35,6 +35,7 @@ public class CompostableRegistry {
         FoundationCompostables.register(0.3F, ObjectRegistry.WILD_STRAWBERRIES);
         FoundationCompostables.register(0.85F, ObjectRegistry.FERTILIZER);
         FoundationCompostables.register(0.3F, ObjectRegistry.BUTTER);
+        FoundationCompostables.register(0.3F, ObjectRegistry.MOZZARELLA);
         FoundationCompostables.register(0.2F, ObjectRegistry.YEAST);
         FoundationCompostables.register(0.4F, ObjectRegistry.FLOUR);
         FoundationCompostables.register(0.4F, ObjectRegistry.DOUGH);

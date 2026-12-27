@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.farm_and_charm.core.block.crops.ClimbingCropBlock;
 import net.satisfy.farm_and_charm.core.block.entity.WaterSprinklerBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.EntityTypeRegistry;
 import net.satisfy.farm_and_charm.core.registry.SoundEventRegistry;
@@ -39,6 +41,7 @@ import net.satisfy.farm_and_charm.platform.PlatformHelper;
 
 public class WaterSprinklerBlock extends BaseEntityBlock {
     public static final MapCodec<WaterSprinklerBlock> CODEC = simpleCodec(WaterSprinklerBlock::new);
+    private static final int GROWTH_ATTEMPTS = 3;
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0);
 
     public static final EnumProperty<SprinklerPressure> PRESSURE = EnumProperty.create("pressure", SprinklerPressure.class);
@@ -116,7 +119,8 @@ public class WaterSprinklerBlock extends BaseEntityBlock {
             world.scheduleTick(pos, this, 20);
             return;
         }
-        int range = PlatformHelper.getWaterSprinklerRange();
+        SprinklerPressure pressure = state.getValue(PRESSURE);
+        int range = pressure.getRange(PlatformHelper.getWaterSprinklerRange());
         BlockPos.betweenClosed(pos.offset(-range, -1, -range), pos.offset(range, 1, range)).forEach(p -> {
             BlockState blockState = world.getBlockState(p);
             if (blockState.getBlock() instanceof FarmBlock && blockState.hasProperty(BlockStateProperties.MOISTURE)) {
@@ -135,8 +139,44 @@ public class WaterSprinklerBlock extends BaseEntityBlock {
                 world.playSound(null, p, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 1.0F);
             }
         });
+        if (pressure == SprinklerPressure.PULSING) {
+            growRandomCrops(world, pos, range, random);
+        }
         world.playSound(null, pos, SoundEventRegistry.WATER_SPRINKLER.get(), SoundSource.BLOCKS, 0.25F, 0.75F);
         world.scheduleTick(pos, this, 20);
+    }
+
+    private static void growRandomCrops(ServerLevel world, BlockPos pos, int range, RandomSource random) {
+        for (int i = 0; i < GROWTH_ATTEMPTS; i++) {
+            int x = random.nextInt(range * 2 + 1) - range;
+            int z = random.nextInt(range * 2 + 1) - range;
+            for (int y = -1; y <= 1; y++) {
+                BlockPos cropPos = pos.offset(x, y, z);
+                BlockState crop = world.getBlockState(cropPos);
+                if (crop.getBlock() instanceof CropBlock || crop.getBlock() instanceof ClimbingCropBlock) {
+                    crop.randomTick(world, cropPos, random);
+                    break;
+                }
+            }
+        }
+    }
+
+    public static boolean isRunning(LevelReader level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof WaterSprinklerBlock && !level.hasNeighborSignal(pos);
+    }
+
+    public static boolean isWatered(LevelReader level, BlockPos pos) {
+        int baseRange = PlatformHelper.getWaterSprinklerRange();
+        int maxRange = SprinklerPressure.HIGH.getRange(baseRange);
+        for (BlockPos sprinklerPos : BlockPos.betweenClosed(pos.offset(-maxRange, -1, -maxRange), pos.offset(maxRange, 1, maxRange))) {
+            BlockState state = level.getBlockState(sprinklerPos);
+            if (!(state.getBlock() instanceof WaterSprinklerBlock)) continue;
+            int distance = Math.max(Math.abs(sprinklerPos.getX() - pos.getX()), Math.abs(sprinklerPos.getZ() - pos.getZ()));
+            if (distance <= state.getValue(PRESSURE).getRange(baseRange) && !level.hasNeighborSignal(sprinklerPos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

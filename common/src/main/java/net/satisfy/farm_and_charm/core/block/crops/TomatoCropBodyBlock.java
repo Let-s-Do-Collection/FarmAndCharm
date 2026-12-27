@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.satisfy.farm_and_charm.core.block.RopeBlock;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
 
@@ -109,7 +108,7 @@ public class TomatoCropBodyBlock extends ClimbingCropBlock implements Bonemealab
                 level.setBlockAndUpdate(up, ObjectRegistry.TOMATO_CROP.get()
                         .defaultBlockState()
                         .setValue(TomatoCropHeadBlock.AGE, 0)
-                        .setValue(SUPPORTED, supported));
+                        .setValue(SUPPORTED, true));
                 return;
             }
         }

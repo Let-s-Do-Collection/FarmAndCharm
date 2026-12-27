@@ -1,123 +1,183 @@
 {
   "variants": {
-    "facing=north,stage=normal,needs_support=false": {
+    "facing=north,stage=normal,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot"
     },
-    "facing=east,stage=normal,needs_support=false": {
+    "facing=east,stage=normal,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot",
       "y": 90
     },
-    "facing=south,stage=normal,needs_support=false": {
+    "facing=south,stage=normal,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot",
       "y": 180
     },
-    "facing=west,stage=normal,needs_support=false": {
+    "facing=west,stage=normal,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot",
       "y": 270
     },
-    "facing=north,stage=warm,needs_support=false": {
+    "facing=north,stage=warm,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot"
     },
-    "facing=east,stage=warm,needs_support=false": {
+    "facing=east,stage=warm,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot",
       "y": 90
     },
-    "facing=south,stage=warm,needs_support=false": {
+    "facing=south,stage=warm,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot",
       "y": 180
     },
-    "facing=west,stage=warm,needs_support=false": {
+    "facing=west,stage=warm,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot",
       "y": 270
     },
-    "facing=north,stage=cooking,needs_support=false": {
+    "facing=north,stage=cooking,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking"
     },
-    "facing=east,stage=cooking,needs_support=false": {
+    "facing=east,stage=cooking,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking",
       "y": 90
     },
-    "facing=south,stage=cooking,needs_support=false": {
+    "facing=south,stage=cooking,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking",
       "y": 180
     },
-    "facing=west,stage=cooking,needs_support=false": {
+    "facing=west,stage=cooking,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking",
       "y": 270
     },
-    "facing=north,stage=filled,needs_support=false": {
+    "facing=north,stage=filled,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking"
     },
-    "facing=east,stage=filled,needs_support=false": {
+    "facing=east,stage=filled,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking",
       "y": 90
     },
-    "facing=south,stage=filled,needs_support=false": {
+    "facing=south,stage=filled,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking",
       "y": 180
     },
-    "facing=west,stage=filled,needs_support=false": {
+    "facing=west,stage=filled,needs_support=false,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking",
       "y": 270
     },
-    "facing=north,stage=normal,needs_support=true": {
+    "facing=north,stage=normal,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support"
     },
-    "facing=east,stage=normal,needs_support=true": {
+    "facing=east,stage=normal,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support",
       "y": 90
     },
-    "facing=south,stage=normal,needs_support=true": {
+    "facing=south,stage=normal,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support",
       "y": 180
     },
-    "facing=west,stage=normal,needs_support=true": {
+    "facing=west,stage=normal,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support",
       "y": 270
     },
-    "facing=north,stage=warm,needs_support=true": {
+    "facing=north,stage=warm,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support"
     },
-    "facing=east,stage=warm,needs_support=true": {
+    "facing=east,stage=warm,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support",
       "y": 90
     },
-    "facing=south,stage=warm,needs_support=true": {
+    "facing=south,stage=warm,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support",
       "y": 180
     },
-    "facing=west,stage=warm,needs_support=true": {
+    "facing=west,stage=warm,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_with_support",
       "y": 270
     },
-    "facing=north,stage=cooking,needs_support=true": {
+    "facing=north,stage=cooking,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support"
     },
-    "facing=east,stage=cooking,needs_support=true": {
+    "facing=east,stage=cooking,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support",
       "y": 90
     },
-    "facing=south,stage=cooking,needs_support=true": {
+    "facing=south,stage=cooking,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support",
       "y": 180
     },
-    "facing=west,stage=cooking,needs_support=true": {
+    "facing=west,stage=cooking,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support",
       "y": 270
     },
-    "facing=north,stage=filled,needs_support=true": {
+    "facing=north,stage=filled,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support"
     },
-    "facing=east,stage=filled,needs_support=true": {
+    "facing=east,stage=filled,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support",
       "y": 90
     },
-    "facing=south,stage=filled,needs_support=true": {
+    "facing=south,stage=filled,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support",
       "y": 180
     },
-    "facing=west,stage=filled,needs_support=true": {
+    "facing=west,stage=filled,needs_support=true,on_cauldron=false": {
       "model": "farm_and_charm:block/cooking_pot_cooking_with_support",
+      "y": 270
+    },
+    "facing=north,stage=normal,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron"
+    },
+    "facing=east,stage=normal,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron",
+      "y": 90
+    },
+    "facing=south,stage=normal,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron",
+      "y": 180
+    },
+    "facing=west,stage=normal,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron",
+      "y": 270
+    },
+    "facing=north,stage=warm,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron"
+    },
+    "facing=east,stage=warm,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron",
+      "y": 90
+    },
+    "facing=south,stage=warm,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron",
+      "y": 180
+    },
+    "facing=west,stage=warm,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_on_cauldron",
+      "y": 270
+    },
+    "facing=north,stage=cooking,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron"
+    },
+    "facing=east,stage=cooking,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron",
+      "y": 90
+    },
+    "facing=south,stage=cooking,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron",
+      "y": 180
+    },
+    "facing=west,stage=cooking,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron",
+      "y": 270
+    },
+    "facing=north,stage=filled,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron"
+    },
+    "facing=east,stage=filled,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron",
+      "y": 90
+    },
+    "facing=south,stage=filled,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron",
+      "y": 180
+    },
+    "facing=west,stage=filled,on_cauldron=true": {
+      "model": "farm_and_charm:block/cooking_pot_cooking_on_cauldron",
       "y": 270
     }
   }

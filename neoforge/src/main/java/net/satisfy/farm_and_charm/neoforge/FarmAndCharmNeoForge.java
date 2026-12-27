@@ -10,6 +10,9 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -60,6 +63,18 @@ public class FarmAndCharmNeoForge {
             }
             return side == null ? new InvWrapper(controller) : new SidedInvWrapper(controller, side);
         });
+        registerSidedInventory(event, EntityTypeRegistry.CHICKEN_COOP_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.FEEDING_TROUGH_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.PET_BOWL_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.MINCER_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.CRAFTING_BOWL_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.COOKING_POT_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.ROASTER_BLOCK_ENTITY.get());
+        registerSidedInventory(event, EntityTypeRegistry.STOVE_BLOCK_ENTITY.get());
+    }
+
+    private static <T extends BlockEntity & WorldlyContainer> void registerSidedInventory(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (blockEntity, side) -> side == null ? null : new SidedInvWrapper(blockEntity, side));
     }
 
     private static void addBuiltinPacks(AddPackFindersEvent event) {
@@ -104,6 +119,7 @@ public class FarmAndCharmNeoForge {
         patchFood(event, ObjectRegistry.POTATO_SOUP, "potato_soup");
         patchFood(event, ObjectRegistry.PASTA_WITH_ONION_SAUCE, "pasta_with_onion_sauce");
         patchFood(event, ObjectRegistry.CORN_GRITS, "corn_grits");
+        patchFood(event, ObjectRegistry.MOZZARELLA, "mozzarella");
         patchFood(event, ObjectRegistry.OATMEAL_WITH_STRAWBERRIES, "oatmeal_with_strawberries");
         patchFood(event, ObjectRegistry.SAUSAGE_WITH_OAT_PATTY, "sausage_with_oat_patty");
         patchFood(event, ObjectRegistry.LAMB_WITH_CORN, "lamb_with_corn");

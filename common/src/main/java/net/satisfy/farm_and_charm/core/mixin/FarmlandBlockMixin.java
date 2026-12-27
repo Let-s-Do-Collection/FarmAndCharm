@@ -1,23 +1,16 @@
 package net.satisfy.farm_and_charm.core.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.satisfy.farm_and_charm.core.block.WaterSprinklerBlock;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
-import net.satisfy.farm_and_charm.platform.PlatformHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,12 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class FarmlandBlockMixin {
     @Inject(method = "isNearWater", at = @At("HEAD"), cancellable = true)
     private static void injectWaterSprinklerCheck(LevelReader levelReader, BlockPos blockPos, CallbackInfoReturnable<Boolean> cir) {
-        int range = PlatformHelper.getWaterSprinklerRange();
-        for (BlockPos sprinklerPos : BlockPos.betweenClosed(blockPos.offset(-range, -1, -range), blockPos.offset(range, 1, range))) {
-            if (levelReader.getBlockState(sprinklerPos).is(ObjectRegistry.WATER_SPRINKLER.get())) {
-                cir.setReturnValue(true);
-                return;
-            }
+        if (WaterSprinklerBlock.isWatered(levelReader, blockPos)) {
+            cir.setReturnValue(true);
         }
     }
 

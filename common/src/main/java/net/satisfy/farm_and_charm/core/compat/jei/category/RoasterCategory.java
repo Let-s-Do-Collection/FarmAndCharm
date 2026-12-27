@@ -17,11 +17,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.satisfy.farm_and_charm.FarmAndCharm;
 import net.satisfy.farm_and_charm.client.gui.RoasterGui;
-import net.satisfy.farm_and_charm.core.block.entity.RoasterBlockEntity;
 import net.satisfy.farm_and_charm.core.compat.jei.FarmAndCharmJEIPlugin;
 import net.satisfy.farm_and_charm.core.recipe.RoasterRecipe;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class RoasterCategory implements IRecipeCategory<RoasterRecipe> {
     public static final RecipeType<RoasterRecipe> ROASTER = RecipeType.create(FarmAndCharm.MOD_ID, "roaster", RoasterRecipe.class);
@@ -31,13 +33,13 @@ public class RoasterCategory implements IRecipeCategory<RoasterRecipe> {
     public static final int HEIGHT_OF = 13;
     private final IDrawable background;
     private final IDrawable icon;
-    private final IDrawableAnimated arrow;
+    private final IGuiHelper helper;
+    private final Map<Integer, IDrawableAnimated> arrows = new HashMap<>();
     private final Component localizedName;
 
     public RoasterCategory(IGuiHelper helper) {
         this.background = helper.createDrawable(RoasterGui.BACKGROUND, WIDTH_OF, HEIGHT_OF, WIDTH, HEIGHT);
-        this.arrow = helper.drawableBuilder(RoasterGui.BACKGROUND, 178, 15, 18, 30)
-                .buildAnimated(RoasterBlockEntity.getMaxRoastingTime(), IDrawableAnimated.StartDirection.LEFT, false);
+        this.helper = helper;
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ObjectRegistry.ROASTER.get().asItem().getDefaultInstance());
         this.localizedName = Component.translatable("rei.farm_and_charm.roaster_category");
     }
@@ -62,9 +64,14 @@ public class RoasterCategory implements IRecipeCategory<RoasterRecipe> {
         builder.addSlot(RecipeIngredientRole.OUTPUT, 124 - WIDTH_OF, 28 - HEIGHT_OF).addItemStack(recipe.getResultItem(Minecraft.getInstance().level.registryAccess()));
     }
 
+    private IDrawableAnimated getArrow(int cookingTime) {
+        return this.arrows.computeIfAbsent(cookingTime, time -> this.helper.drawableBuilder(RoasterGui.BACKGROUND, 178, 15, 18, 30)
+                .buildAnimated(time, IDrawableAnimated.StartDirection.LEFT, false));
+    }
+
     @Override
     public void draw(RoasterRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        arrow.draw(guiGraphics, RoasterGui.ARROW_X - WIDTH_OF, RoasterGui.ARROW_Y - HEIGHT_OF);
+        getArrow(recipe.getCookingTime()).draw(guiGraphics, RoasterGui.ARROW_X - WIDTH_OF, RoasterGui.ARROW_Y - HEIGHT_OF);
     }
 
     @Override

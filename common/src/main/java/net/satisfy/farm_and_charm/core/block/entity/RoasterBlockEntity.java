@@ -1,5 +1,6 @@
 package net.satisfy.farm_and_charm.core.block.entity;
 
+import net.satisfy.farm_and_charm.core.util.CookingInfo;
 import net.satisfy.farm_and_charm.core.util.StoredExperience;
 import net.satisfy.foundation.menu.ExperienceSource;
 import net.minecraft.server.level.ServerLevel;
@@ -41,25 +42,26 @@ import net.satisfy.foundation.recipe.RecipeUnlockManager;
 import net.satisfy.farm_and_charm.core.recipe.RoasterRecipe;
 import net.satisfy.farm_and_charm.core.registry.EntityTypeRegistry;
 import net.satisfy.farm_and_charm.core.registry.RecipeTypeRegistry;
-import net.satisfy.farm_and_charm.core.registry.TagRegistry;
+import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import net.satisfy.foundation.util.ImplementedInventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker<RoasterBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource {
+public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker<RoasterBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource, CookingInfo.Source {
     private static final int FIRST_INGREDIENT_SLOT = 0;
     private static final int LAST_INGREDIENT_SLOT = 5;
     private static final int CONTAINER_SLOT = 6;
     private static final int OUTPUT_SLOT = 7;
     private static final int MAX_CAPACITY = 8;
-    private static final int MAX_ROASTING_TIME = 900;
     private final NonNullList<ItemStack> inventory = NonNullList.withSize(MAX_CAPACITY, ItemStack.EMPTY);
     private int roastingTime;
+    private int roastingTimeTotal = RoasterRecipe.DEFAULT_COOKING_TIME;
     private final StoredExperience experience = new StoredExperience();
     private boolean isBeingBurned;
     private UUID ownerUuid;
@@ -68,6 +70,7 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
             return switch (index) {
                 case 0 -> roastingTime;
                 case 1 -> isBeingBurned ? 1 : 0;
+                case 2 -> roastingTimeTotal;
                 default -> 0;
             };
         }
@@ -76,11 +79,12 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
             switch (index) {
                 case 0 -> roastingTime = value;
                 case 1 -> isBeingBurned = value != 0;
+                case 2 -> roastingTimeTotal = value;
             }
         }
 
         public int getCount() {
-            return 2;
+            return 3;
         }
     };
 
@@ -101,7 +105,7 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
     }
 
     public static int getMaxRoastingTime() {
-        return MAX_ROASTING_TIME;
+        return RoasterRecipe.DEFAULT_COOKING_TIME;
     }
 
     public int @NotNull [] getSlotsForFace(Direction side) {
@@ -113,6 +117,16 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
     }
 
     @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot != OUTPUT_SLOT;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return slot == OUTPUT_SLOT;
+    }
+
+    @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         NonNullList<ItemStack> loaded = NonNullList.withSize(MAX_CAPACITY, ItemStack.EMPTY);
@@ -121,6 +135,7 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
             this.inventory.set(i, loaded.get(i));
         }
         roastingTime = tag.getInt("RoastingTime");
+        roastingTimeTotal = tag.contains("RoastingTimeTotal") ? tag.getInt("RoastingTimeTotal") : RoasterRecipe.DEFAULT_COOKING_TIME;
         experience.load(tag);
         if (tag.hasUUID("OwnerUUID")) {
             ownerUuid = tag.getUUID("OwnerUUID");
@@ -132,6 +147,7 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
         super.saveAdditional(tag, provider);
         ContainerHelper.saveAllItems(tag, inventory, provider);
         tag.putInt("RoastingTime", roastingTime);
+        tag.putInt("RoastingTimeTotal", roastingTimeTotal);
         experience.save(tag);
         if (ownerUuid != null) {
             tag.putUUID("OwnerUUID", ownerUuid);
@@ -143,14 +159,35 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
         experience.award(level, pos);
     }
 
+    @Override
+    public CookingInfo getCookingInfo() {
+        if (level == null) throw new IllegalStateException("Null world not allowed");
+        List<ItemStack> contents = new ArrayList<>();
+        boolean hasIngredients = false;
+        for (int slot = FIRST_INGREDIENT_SLOT; slot <= CONTAINER_SLOT; slot++) {
+            if (getItem(slot).isEmpty()) continue;
+            contents.add(getItem(slot));
+            hasIngredients |= slot != CONTAINER_SLOT;
+        }
+        ItemStack result = ItemStack.EMPTY;
+        ItemStack missingContainer = ItemStack.EMPTY;
+        RoasterRecipe recipe = hasIngredients ? getRecipe(level.getRecipeManager().getAllRecipesFor(RecipeTypeRegistry.ROASTER_RECIPE_TYPE.get()), inventory) : null;
+        if (recipe != null) {
+            result = generateOutputItem(recipe, level.registryAccess());
+            if (!recipe.getContainer().isEmpty() && !getItem(CONTAINER_SLOT).is(recipe.getContainer().getItem())) {
+                missingContainer = recipe.getContainer();
+            }
+        }
+        return new CookingInfo(hasIngredients ? contents : List.of(), getItem(OUTPUT_SLOT), result, missingContainer, isBeingBurned(), roastingTime, recipe != null ? recipe.getCookingTime() : roastingTimeTotal);
+    }
+
     public boolean hasOutputItem() {
         return !getItem(OUTPUT_SLOT).isEmpty();
     }
 
     public boolean isBeingBurned() {
         if (level == null) throw new IllegalStateException("Null world not allowed");
-        BlockState belowState = level.getBlockState(worldPosition.below());
-        return belowState.is(TagRegistry.ALLOWS_COOKING);
+        return GeneralUtil.isHeatSource(level.getBlockState(worldPosition.below()));
     }
 
     private boolean canCraft(Recipe<?> recipe, RegistryAccess access) {
@@ -295,6 +332,10 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
             world.setBlock(pos, state.setValue(getLitProperty(), isBeingBurned), Block.UPDATE_ALL);
         }
         if (!isBeingBurned) {
+            BlockState cooled = world.getBlockState(pos);
+            if (cooled.getValue(getRoastingProperty())) {
+                world.setBlock(pos, cooled.setValue(getRoastingProperty(), false), Block.UPDATE_ALL);
+            }
             return;
         }
         if (level == null) throw new IllegalStateException("Null world not allowed");
@@ -315,7 +356,11 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
             }
         }
         if (recipe.isPresent() && canCraft(recipe.get(), access)) {
-            if (++roastingTime >= MAX_ROASTING_TIME) {
+            if (roastingTimeTotal != recipe.get().getCookingTime()) {
+                roastingTimeTotal = recipe.get().getCookingTime();
+                roastingTime = 0;
+            }
+            if (++roastingTime >= roastingTimeTotal) {
                 roastingTime = 0;
                 craft(recipe.get(), access);
             }

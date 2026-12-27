@@ -43,6 +43,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import net.satisfy.farm_and_charm.core.block.entity.CookingPotBlockEntity;
 import net.satisfy.foundation.registry.FoundationParticles;
 import net.satisfy.farm_and_charm.core.registry.SoundEventRegistry;
@@ -60,6 +61,7 @@ public class CookingPotBlock extends BaseEntityBlock {
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
     public static final BooleanProperty COOKING = BooleanProperty.create("cooking");
     public static final BooleanProperty NEEDS_SUPPORT = BooleanProperty.create("needs_support");
+    public static final BooleanProperty ON_CAULDRON = BooleanProperty.create("on_cauldron");
     public static final EnumProperty<CookpotStage> STAGE = EnumProperty.create("stage", CookpotStage.class);
 
     private static final Map<Direction, VoxelShape> SHAPES = Util.make(new HashMap<>(), map -> {
@@ -75,6 +77,9 @@ public class CookingPotBlock extends BaseEntityBlock {
             map.put(direction, ShapeUtil.rotateShape(Direction.NORTH, direction, voxelShapeSupplier.get()));
         }
     });
+    private static final double CAULDRON_GRATE_HEIGHT = 0.125;
+    private static final Map<Direction, VoxelShape> CAULDRON_SHAPES = Util.make(new HashMap<>(), map -> SHAPES.forEach((direction, shape) ->
+            map.put(direction, Shapes.or(Shapes.box(0, 0, 0, 1, CAULDRON_GRATE_HEIGHT, 1), shape.move(0, CAULDRON_GRATE_HEIGHT, 0)))));
 
     public CookingPotBlock(Properties properties) {
         super(properties);
@@ -83,6 +88,7 @@ public class CookingPotBlock extends BaseEntityBlock {
                 .setValue(LIT, false)
                 .setValue(COOKING, false)
                 .setValue(NEEDS_SUPPORT, false)
+                .setValue(ON_CAULDRON, false)
                 .setValue(STAGE, CookpotStage.NORMAL));
     }
 
@@ -92,12 +98,12 @@ public class CookingPotBlock extends BaseEntityBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT, COOKING, NEEDS_SUPPORT, STAGE);
+        builder.add(FACING, LIT, COOKING, NEEDS_SUPPORT, ON_CAULDRON, STAGE);
     }
 
     @Override
     public @NotNull VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return SHAPES.getOrDefault(state.getValue(FACING), Shapes.empty());
+        return (state.getValue(ON_CAULDRON) ? CAULDRON_SHAPES : SHAPES).getOrDefault(state.getValue(FACING), Shapes.empty());
     }
 
     @Override
@@ -131,16 +137,14 @@ public class CookingPotBlock extends BaseEntityBlock {
         return this.defaultBlockState()
                 .setValue(FACING, ctx.getHorizontalDirection().getOpposite())
                 .setValue(NEEDS_SUPPORT, needsSupport)
+                .setValue(ON_CAULDRON, belowState.is(BlockTags.CAULDRONS))
                 .setValue(STAGE, CookpotStage.NORMAL);
     }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
-        BlockPos belowPos = pos.below();
-        BlockState belowState = world.getBlockState(belowPos);
-        boolean isCampfireBelow = belowState.is(BlockTags.CAMPFIRES);
-        boolean isSolidBelow = belowState.isFaceSturdy(world, belowPos, Direction.UP);
-        return isCampfireBelow || isSolidBelow;
+        BlockState below = world.getBlockState(pos.below());
+        return below.is(BlockTags.CAMPFIRES) || below.is(BlockTags.CAULDRONS) || GeneralUtil.hasSupportBelow(world, pos);
     }
 
     @Override
@@ -154,6 +158,9 @@ public class CookingPotBlock extends BaseEntityBlock {
     public @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
         if (!state.canSurvive(world, pos)) {
             world.scheduleTick(pos, this, 1);
+        }
+        if (direction == Direction.DOWN) {
+            state = state.setValue(ON_CAULDRON, neighborState.is(BlockTags.CAULDRONS));
         }
         return super.updateShape(state, direction, neighborState, world, pos, neighborPos);
     }
@@ -206,7 +213,7 @@ public class CookingPotBlock extends BaseEntityBlock {
         if (stage == CookpotStage.NORMAL) return;
 
         double centerX = pos.getX() + 0.5;
-        double centerY = pos.getY() + 0.7;
+        double centerY = pos.getY() + 0.7 + (state.getValue(ON_CAULDRON) ? CAULDRON_GRATE_HEIGHT : 0);
         double centerZ = pos.getZ() + 0.5;
 
         if (stage == CookpotStage.WARM) {

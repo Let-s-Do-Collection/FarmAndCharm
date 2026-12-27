@@ -14,7 +14,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.satisfy.farm_and_charm.core.block.entity.RoasterBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.ScreenhandlerTypeRegistry;
 import net.satisfy.farm_and_charm.core.registry.TagRegistry;
 import net.satisfy.farm_and_charm.core.recipe.RoasterRecipe;
@@ -33,7 +32,7 @@ public class RoasterGuiHandler extends AbstractContainerMenu implements StationR
     private final ContainerData propertyDelegate;
 
     public RoasterGuiHandler(int syncId, Inventory playerInventory) {
-        this(syncId, playerInventory, new SimpleContainer(8), new SimpleContainerData(2));
+        this(syncId, playerInventory, new SimpleContainer(8), new SimpleContainerData(3));
     }
 
     public RoasterGuiHandler(int syncId, Inventory playerInventory, Container inventory, ContainerData propertyDelegate) {
@@ -77,8 +76,8 @@ public class RoasterGuiHandler extends AbstractContainerMenu implements StationR
 
     public int getScaledProgress(int arrowWidth) {
         final int progress = this.propertyDelegate.get(0);
-        final int totalProgress = RoasterBlockEntity.getMaxRoastingTime();
-        if (progress == 0) {
+        final int totalProgress = this.propertyDelegate.get(2);
+        if (progress == 0 || totalProgress == 0) {
             return 0;
         }
         return progress * arrowWidth / totalProgress + 1;

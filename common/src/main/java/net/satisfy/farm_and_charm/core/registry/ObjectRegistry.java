@@ -55,6 +55,7 @@ public class ObjectRegistry {
     public static final RegistrySupplier<Item> SEEDER = registerItem("seeder", () -> new SeederCartItem(getSettings()));
     public static final RegistrySupplier<Item> YEAST = registerItem("yeast", () -> new Item(getSettings()));
     public static final RegistrySupplier<Item> BUTTER = registerItem("butter", () -> new Item(getSettings().food(Foods.CHICKEN)));
+    public static final RegistrySupplier<Item> MOZZARELLA = registerItem("mozzarella", () -> new Item(getSettings().food(new FoodProperties.Builder().nutrition(PlatformHelper.getNutrition("mozzarella")).saturationModifier(PlatformHelper.getSaturation("mozzarella")).build())));
     public static final RegistrySupplier<Item> DOUGH = registerItem("dough", () -> new Item(getSettings().food(Foods.SWEET_BERRIES)));
     public static final RegistrySupplier<Item> RAW_PASTA = registerItem("raw_pasta", () -> new Item(getSettings().food(Foods.SWEET_BERRIES)));
     public static final RegistrySupplier<Item> FLOUR = registerItem("flour", () -> new Item(getSettings()));

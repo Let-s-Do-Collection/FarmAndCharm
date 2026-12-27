@@ -139,6 +139,18 @@ public class PlatformHelperImpl {
         return FarmAndCharmNeoForgeConfig.showScarecrowInfo;
     }
 
+    public static boolean showStoveInfo() {
+        return FarmAndCharmNeoForgeConfig.showStoveInfo;
+    }
+
+    public static boolean showCookingPotInfo() {
+        return FarmAndCharmNeoForgeConfig.showCookingPotInfo;
+    }
+
+    public static boolean showRoasterInfo() {
+        return FarmAndCharmNeoForgeConfig.showRoasterInfo;
+    }
+
     public static int getIronCleaverChops() {
         return FarmAndCharmNeoForgeConfig.ironCleaverChops;
     }
@@ -231,6 +243,7 @@ public class PlatformHelperImpl {
                 case "potato_soup" -> FarmAndCharmNeoForgeConfig.POTATO_SOUP_NUTRITION.get();
                 case "pasta_with_onion_sauce" -> FarmAndCharmNeoForgeConfig.PASTA_WITH_ONION_SAUCE_NUTRITION.get();
                 case "corn_grits" -> FarmAndCharmNeoForgeConfig.CORN_GRITS_NUTRITION.get();
+                case "mozzarella" -> FarmAndCharmNeoForgeConfig.MOZZARELLA_NUTRITION.get();
                 case "oatmeal_with_strawberries" -> FarmAndCharmNeoForgeConfig.OATMEAL_WITH_STRAWBERRIES_NUTRITION.get();
                 case "sausage_with_oat_patty" -> FarmAndCharmNeoForgeConfig.SAUSAGE_WITH_OAT_PATTY_NUTRITION.get();
                 case "lamb_with_corn" -> FarmAndCharmNeoForgeConfig.LAMB_WITH_CORN_NUTRITION.get();
@@ -262,6 +275,7 @@ public class PlatformHelperImpl {
                 case "potato_soup" -> FarmAndCharmNeoForgeConfig.potatoSoupNutrition;
                 case "pasta_with_onion_sauce" -> FarmAndCharmNeoForgeConfig.pastaWithOnionSauceNutrition;
                 case "corn_grits" -> FarmAndCharmNeoForgeConfig.cornGritsNutrition;
+                case "mozzarella" -> FarmAndCharmNeoForgeConfig.mozzarellaNutrition;
                 case "oatmeal_with_strawberries" -> FarmAndCharmNeoForgeConfig.oatmealWithStrawberriesNutrition;
                 case "sausage_with_oat_patty" -> FarmAndCharmNeoForgeConfig.sausageWithOatPattyNutrition;
                 case "lamb_with_corn" -> FarmAndCharmNeoForgeConfig.lambWithCornNutrition;
@@ -297,6 +311,7 @@ public class PlatformHelperImpl {
                 case "potato_soup" -> FarmAndCharmNeoForgeConfig.POTATO_SOUP_SATURATION.get().floatValue();
                 case "pasta_with_onion_sauce" -> FarmAndCharmNeoForgeConfig.PASTA_WITH_ONION_SAUCE_SATURATION.get().floatValue();
                 case "corn_grits" -> FarmAndCharmNeoForgeConfig.CORN_GRITS_SATURATION.get().floatValue();
+                case "mozzarella" -> FarmAndCharmNeoForgeConfig.MOZZARELLA_SATURATION.get().floatValue();
                 case "oatmeal_with_strawberries" -> FarmAndCharmNeoForgeConfig.OATMEAL_WITH_STRAWBERRIES_SATURATION.get().floatValue();
                 case "sausage_with_oat_patty" -> FarmAndCharmNeoForgeConfig.SAUSAGE_WITH_OAT_PATTY_SATURATION.get().floatValue();
                 case "lamb_with_corn" -> FarmAndCharmNeoForgeConfig.LAMB_WITH_CORN_SATURATION.get().floatValue();
@@ -328,6 +343,7 @@ public class PlatformHelperImpl {
                 case "potato_soup" -> (float) FarmAndCharmNeoForgeConfig.potatoSoupSaturation;
                 case "pasta_with_onion_sauce" -> (float) FarmAndCharmNeoForgeConfig.pastaWithOnionSauceSaturation;
                 case "corn_grits" -> (float) FarmAndCharmNeoForgeConfig.cornGritsSaturation;
+                case "mozzarella" -> (float) FarmAndCharmNeoForgeConfig.mozzarellaSaturation;
                 case "oatmeal_with_strawberries" -> (float) FarmAndCharmNeoForgeConfig.oatmealWithStrawberriesSaturation;
                 case "sausage_with_oat_patty" -> (float) FarmAndCharmNeoForgeConfig.sausageWithOatPattySaturation;
                 case "lamb_with_corn" -> (float) FarmAndCharmNeoForgeConfig.lambWithCornSaturation;

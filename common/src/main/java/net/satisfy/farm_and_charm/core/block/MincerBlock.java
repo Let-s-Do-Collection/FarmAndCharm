@@ -42,6 +42,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import net.satisfy.farm_and_charm.FarmAndCharm;
 import net.satisfy.farm_and_charm.core.block.entity.MincerBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.EntityTypeRegistry;
@@ -215,9 +216,7 @@ public class MincerBlock extends BaseEntityBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
-        VoxelShape shape = world.getBlockState(pos.below()).getShape(world, pos.below());
-        Direction direction = Direction.UP;
-        return Block.isFaceFull(shape, direction);
+        return GeneralUtil.hasSupportBelow(world, pos);
     }
 
     @Override

@@ -20,8 +20,15 @@ public class CookingPotDisplay extends BasicDisplay {
     public static final CategoryIdentifier<CookingPotDisplay> COOKING_POT_DISPLAY =
             CategoryIdentifier.of(FarmAndCharm.MOD_ID, "cooking_pot_display");
 
+    private final int cookingTime;
+
     public CookingPotDisplay(CookingPotRecipe recipe) {
         super(createInputs(recipe), createOutputs(recipe), Optional.of(CookingPotRecipe.getIdStatic()));
+        this.cookingTime = recipe.getCookingTime();
+    }
+
+    public int getCookingTime() {
+        return this.cookingTime;
     }
 
     private static List<EntryIngredient> createInputs(CookingPotRecipe recipe) {

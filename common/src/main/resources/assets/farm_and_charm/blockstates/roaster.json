@@ -1,62 +1,62 @@
 {
   "variants": {
-    "facing=east,lit=false,roasting=false,hanging=false": {
+    "facing=east,lit=false,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 90
     },
-    "facing=north,lit=false,roasting=false,hanging=false": {
+    "facing=north,lit=false,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster"
     },
-    "facing=south,lit=false,roasting=false,hanging=false": {
+    "facing=south,lit=false,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 180
     },
-    "facing=west,lit=false,roasting=false,hanging=false": {
+    "facing=west,lit=false,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 270
     },
-    "facing=east,lit=true,roasting=false,hanging=false": {
+    "facing=east,lit=true,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 90
     },
-    "facing=north,lit=true,roasting=false,hanging=false": {
+    "facing=north,lit=true,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster"
     },
-    "facing=south,lit=true,roasting=false,hanging=false": {
+    "facing=south,lit=true,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 180
     },
-    "facing=west,lit=true,roasting=false,hanging=false": {
+    "facing=west,lit=true,roasting=false,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 270
     },
-    "facing=east,lit=false,roasting=true,hanging=false": {
+    "facing=east,lit=false,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 90
     },
-    "facing=north,lit=false,roasting=true,hanging=false": {
+    "facing=north,lit=false,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster"
     },
-    "facing=south,lit=false,roasting=true,hanging=false": {
+    "facing=south,lit=false,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 180
     },
-    "facing=west,lit=false,roasting=true,hanging=false": {
+    "facing=west,lit=false,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 270
     },
-    "facing=east,lit=true,roasting=true,hanging=false": {
+    "facing=east,lit=true,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 90
     },
-    "facing=north,lit=true,roasting=true,hanging=false": {
+    "facing=north,lit=true,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster"
     },
-    "facing=south,lit=true,roasting=true,hanging=false": {
+    "facing=south,lit=true,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 180
     },
-    "facing=west,lit=true,roasting=true,hanging=false": {
+    "facing=west,lit=true,roasting=true,hanging=false,on_cauldron=false": {
       "model": "farm_and_charm:block/roaster",
       "y": 270
     },
@@ -118,6 +118,21 @@
     },
     "facing=west,lit=true,roasting=true,hanging=true": {
       "model": "farm_and_charm:block/roaster_hanging",
+      "y": 270
+    },
+    "facing=north,hanging=false,on_cauldron=true": {
+      "model": "farm_and_charm:block/roaster_on_cauldron"
+    },
+    "facing=east,hanging=false,on_cauldron=true": {
+      "model": "farm_and_charm:block/roaster_on_cauldron",
+      "y": 90
+    },
+    "facing=south,hanging=false,on_cauldron=true": {
+      "model": "farm_and_charm:block/roaster_on_cauldron",
+      "y": 180
+    },
+    "facing=west,hanging=false,on_cauldron=true": {
+      "model": "farm_and_charm:block/roaster_on_cauldron",
       "y": 270
     }
   }

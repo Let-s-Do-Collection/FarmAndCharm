@@ -17,13 +17,22 @@ import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import org.jetbrains.annotations.NotNull;
 
 public class RoasterRecipe implements Recipe<RecipeInput> {
+    public static final int DEFAULT_COOKING_TIME = 900;
+    private static final int MAX_COOKING_TIME = Short.MAX_VALUE;
+
     private final NonNullList<Ingredient> inputs;
     private final ItemStack container;
     private final ItemStack output;
     private final boolean requiresLearning;
     private final float experience;
+    private final int cookingTime;
 
     public RoasterRecipe(NonNullList<Ingredient> inputs, ItemStack container, ItemStack output, boolean requiresLearning, float experience) {
+        this(inputs, container, output, requiresLearning, experience, DEFAULT_COOKING_TIME);
+    }
+
+    public RoasterRecipe(NonNullList<Ingredient> inputs, ItemStack container, ItemStack output, boolean requiresLearning, float experience, int cookingTime) {
+        this.cookingTime = cookingTime;
         this.experience = experience;
         this.inputs = inputs;
         this.container = container;
@@ -87,6 +96,10 @@ public class RoasterRecipe implements Recipe<RecipeInput> {
         return requiresLearning;
     }
 
+    public int getCookingTime() {
+        return this.cookingTime;
+    }
+
     public float getExperience() {
         return this.experience;
     }
@@ -103,7 +116,8 @@ public class RoasterRecipe implements Recipe<RecipeInput> {
                         ItemStack.CODEC.fieldOf("container").forGetter(RoasterRecipe::getContainer),
                         ItemStack.CODEC.fieldOf("result").forGetter(RoasterRecipe::getResult),
                         Codec.BOOL.fieldOf("requiresLearning").forGetter(RoasterRecipe::requiresLearning),
-                        Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(RoasterRecipe::getExperience)
+                        Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(RoasterRecipe::getExperience),
+                        Codec.intRange(1, MAX_COOKING_TIME).optionalFieldOf("cookingtime", DEFAULT_COOKING_TIME).forGetter(RoasterRecipe::getCookingTime)
                 ).apply(instance, RoasterRecipe::new)
         );
 
@@ -118,7 +132,8 @@ public class RoasterRecipe implements Recipe<RecipeInput> {
             ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryFriendlyByteBuf);
             boolean requiresLearning = registryFriendlyByteBuf.readBoolean();
             float experience = registryFriendlyByteBuf.readFloat();
-            return new RoasterRecipe(nonNullList, containerItem, itemStack, requiresLearning, experience);
+            int cookingTime = registryFriendlyByteBuf.readVarInt();
+            return new RoasterRecipe(nonNullList, containerItem, itemStack, requiresLearning, experience, cookingTime);
         }
 
         public static void toNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf, RoasterRecipe recipe) {
@@ -131,6 +146,7 @@ public class RoasterRecipe implements Recipe<RecipeInput> {
             ItemStack.STREAM_CODEC.encode(registryFriendlyByteBuf, recipe.output);
             registryFriendlyByteBuf.writeBoolean(recipe.requiresLearning);
             registryFriendlyByteBuf.writeFloat(recipe.experience);
+            registryFriendlyByteBuf.writeVarInt(recipe.cookingTime);
         }
 
         @Override

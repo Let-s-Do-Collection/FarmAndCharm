@@ -11,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
@@ -39,6 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.satisfy.farm_and_charm.core.util.GeneralUtil;
 import net.satisfy.farm_and_charm.core.block.entity.RoasterBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.SoundEventRegistry;
 import org.jetbrains.annotations.NotNull;
@@ -57,6 +59,7 @@ public class RoasterBlock extends BaseEntityBlock {
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
     public static final BooleanProperty ROASTING = BooleanProperty.create("roasting");
     public static final BooleanProperty HANGING = BooleanProperty.create("hanging");
+    public static final BooleanProperty ON_CAULDRON = BooleanProperty.create("on_cauldron");
     protected static final VoxelShape HANGING_SHAPE = Shapes.or(
             Shapes.box(0.1875, 0.5, 0.25, 0.8125, 0.5625, 0.75),
             Shapes.box(0.4375, 0.5625, 0.4375, 0.5625, 0.625, 0.5625),
@@ -79,10 +82,13 @@ public class RoasterBlock extends BaseEntityBlock {
             map.put(direction, ShapeUtil.rotateShape(Direction.NORTH, direction, voxelShapeSupplier.get()));
         }
     });
+    private static final double CAULDRON_GRATE_HEIGHT = 0.125;
+    private static final Map<Direction, VoxelShape> CAULDRON_SHAPES = Util.make(new HashMap<>(), map -> SHAPES.forEach((direction, shape) ->
+            map.put(direction, Shapes.or(Shapes.box(0, 0, 0, 1, CAULDRON_GRATE_HEIGHT, 1), shape.move(0, CAULDRON_GRATE_HEIGHT, 0)))));
 
     public RoasterBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(ROASTING, false).setValue(HANGING, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(ROASTING, false).setValue(HANGING, false).setValue(ON_CAULDRON, false));
     }
 
     @Override
@@ -91,7 +97,7 @@ public class RoasterBlock extends BaseEntityBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT, ROASTING, HANGING);
+        builder.add(FACING, LIT, ROASTING, HANGING, ON_CAULDRON);
     }
 
     @Override
@@ -102,7 +108,7 @@ public class RoasterBlock extends BaseEntityBlock {
         if (hanging) {
             return ShapeUtil.rotateShape(Direction.NORTH, facing, HANGING_SHAPE);
         } else {
-            return SHAPES.get(facing);
+            return (state.getValue(ON_CAULDRON) ? CAULDRON_SHAPES : SHAPES).get(facing);
         }
     }
 
@@ -110,7 +116,8 @@ public class RoasterBlock extends BaseEntityBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection().getOpposite();
         boolean hanging = context.getClickedFace() == Direction.DOWN;
-        return this.defaultBlockState().setValue(FACING, facing).setValue(HANGING, hanging);
+        boolean onCauldron = !hanging && context.getLevel().getBlockState(context.getClickedPos().below()).is(BlockTags.CAULDRONS);
+        return this.defaultBlockState().setValue(FACING, facing).setValue(HANGING, hanging).setValue(ON_CAULDRON, onCauldron);
     }
 
     @Override
@@ -118,8 +125,7 @@ public class RoasterBlock extends BaseEntityBlock {
         if (state.getValue(HANGING)) {
             return !world.isEmptyBlock(pos.above());
         } else {
-            VoxelShape shape = world.getBlockState(pos.below()).getShape(world, pos.below());
-            return Block.isFaceFull(shape, Direction.UP);
+            return world.getBlockState(pos.below()).is(BlockTags.CAULDRONS) || GeneralUtil.hasSupportBelow(world, pos);
         }
     }
 
@@ -134,6 +140,9 @@ public class RoasterBlock extends BaseEntityBlock {
     public @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
         if (!state.canSurvive(world, pos)) {
             world.scheduleTick(pos, this, 1);
+        }
+        if (direction == Direction.DOWN) {
+            state = state.setValue(ON_CAULDRON, !state.getValue(HANGING) && neighborState.is(BlockTags.CAULDRONS));
         }
         return super.updateShape(state, direction, neighborState, world, pos, neighborPos);
     }
@@ -155,7 +164,7 @@ public class RoasterBlock extends BaseEntityBlock {
         if (!state.getValue(ROASTING) && !state.getValue(LIT)) return;
 
         double d = pos.getX() + 0.5;
-        double e = pos.getY() + 0.7;
+        double e = pos.getY() + 0.7 + (state.getValue(ON_CAULDRON) ? CAULDRON_GRATE_HEIGHT : 0);
         double f = pos.getZ() + 0.5;
 
         world.playLocalSound(d, e, f, SoundEventRegistry.ROASTER_COOKING.get(), SoundSource.BLOCKS, 0.05f, 1.0f, false);

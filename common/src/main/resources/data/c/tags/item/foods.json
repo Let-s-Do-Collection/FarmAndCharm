@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "farm_and_charm:butter",
+    "farm_and_charm:mozzarella",
     "farm_and_charm:dough",
     "farm_and_charm:raw_pasta",
     "farm_and_charm:minced_beef",
@@ -40,6 +41,10 @@
     "farm_and_charm:chicken_wrapped_in_bacon",
     "farm_and_charm:cooked_salmon",
     "farm_and_charm:cooked_cod",
-    "farm_and_charm:roasted_chicken"
+    "farm_and_charm:roasted_chicken",
+    "farm_and_charm:cooked_minced_beef",
+    "farm_and_charm:cooked_lamb_ham",
+    "farm_and_charm:cooked_bacon",
+    "farm_and_charm:cooked_chicken_parts"
   ]
 }

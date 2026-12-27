@@ -1,4 +1,6 @@
-![Farm & Charm](https://lets-do.ch/assets/mod-logos/farm_and_charm.webp?v=4)
+<p align="center">
+  <img src="https://lets-do.ch/assets/mod-logos/farm_and_charm.webp?v=4" width="500" alt="Farm & Charm">
+</p>
 
 <p align="center">
   <strong>Advanced Agriculture & Farmhouse Cuisine</strong><br>

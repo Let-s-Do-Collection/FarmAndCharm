@@ -1,6 +1,5 @@
 package net.satisfy.farm_and_charm.core.block.entity;
 
-import net.satisfy.farm_and_charm.core.util.CookingInfo;
 import net.satisfy.farm_and_charm.core.util.StoredExperience;
 import net.satisfy.foundation.menu.ExperienceSource;
 import net.minecraft.server.level.ServerLevel;
@@ -47,13 +46,12 @@ import net.satisfy.foundation.util.ImplementedInventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker<RoasterBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource, CookingInfo.Source {
+public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker<RoasterBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource {
     private static final int FIRST_INGREDIENT_SLOT = 0;
     private static final int LAST_INGREDIENT_SLOT = 5;
     private static final int CONTAINER_SLOT = 6;
@@ -157,28 +155,6 @@ public class RoasterBlockEntity extends BlockEntity implements BlockEntityTicker
     @Override
     public void dropExperience(ServerLevel level, Vec3 pos) {
         experience.award(level, pos);
-    }
-
-    @Override
-    public CookingInfo getCookingInfo() {
-        if (level == null) throw new IllegalStateException("Null world not allowed");
-        List<ItemStack> contents = new ArrayList<>();
-        boolean hasIngredients = false;
-        for (int slot = FIRST_INGREDIENT_SLOT; slot <= CONTAINER_SLOT; slot++) {
-            if (getItem(slot).isEmpty()) continue;
-            contents.add(getItem(slot));
-            hasIngredients |= slot != CONTAINER_SLOT;
-        }
-        ItemStack result = ItemStack.EMPTY;
-        ItemStack missingContainer = ItemStack.EMPTY;
-        RoasterRecipe recipe = hasIngredients ? getRecipe(level.getRecipeManager().getAllRecipesFor(RecipeTypeRegistry.ROASTER_RECIPE_TYPE.get()), inventory) : null;
-        if (recipe != null) {
-            result = generateOutputItem(recipe, level.registryAccess());
-            if (!recipe.getContainer().isEmpty() && !getItem(CONTAINER_SLOT).is(recipe.getContainer().getItem())) {
-                missingContainer = recipe.getContainer();
-            }
-        }
-        return new CookingInfo(hasIngredients ? contents : List.of(), getItem(OUTPUT_SLOT), result, missingContainer, isBeingBurned(), roastingTime, recipe != null ? recipe.getCookingTime() : roastingTimeTotal);
     }
 
     public boolean hasOutputItem() {

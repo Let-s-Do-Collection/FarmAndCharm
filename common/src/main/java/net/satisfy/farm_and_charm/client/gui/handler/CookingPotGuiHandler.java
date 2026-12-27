@@ -12,12 +12,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.satisfy.farm_and_charm.core.registry.ScreenhandlerTypeRegistry;
 import net.satisfy.farm_and_charm.core.registry.TagRegistry;
 import net.satisfy.farm_and_charm.core.recipe.CookingPotRecipe;
 import net.satisfy.farm_and_charm.core.registry.RecipeTypeRegistry;
+import net.satisfy.foundation.DetailedTextures;
 import net.satisfy.foundation.recipe.book.StationRecipeBookMenu;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,6 +30,8 @@ public class CookingPotGuiHandler extends AbstractContainerMenu implements Stati
     private static final int[] INPUT_SLOTS = {1, 2, 3, 4, 5, 6};
     private static final int OUTPUT_SLOT = 7;
 
+    private static final int DETAILED_INPUT_Y = 16;
+
     private final Container inventory;
     private final ContainerData propertyDelegate;
 
@@ -36,26 +40,35 @@ public class CookingPotGuiHandler extends AbstractContainerMenu implements Stati
     }
 
     public CookingPotGuiHandler(int syncId, Inventory playerInventory, Container inventory, ContainerData propertyDelegate) {
-        super(ScreenhandlerTypeRegistry.COOKING_POT_SCREEN_HANDLER.get(), syncId);
+        this(ScreenhandlerTypeRegistry.COOKING_POT_SCREEN_HANDLER.get(), DETAILED_INPUT_Y, syncId, playerInventory, inventory, propertyDelegate);
+    }
+
+    public CookingPotGuiHandler(MenuType<CookingPotGuiHandler> type, int detailedInputY, int syncId, Inventory playerInventory, Container inventory, ContainerData propertyDelegate) {
+        super(type, syncId);
 
         this.inventory = inventory;
         this.propertyDelegate = propertyDelegate;
         this.addDataSlots(propertyDelegate);
 
-        this.buildBlockEntityContainer(playerInventory);
+        this.buildBlockEntityContainer(playerInventory, detailedInputY);
         this.buildPlayerContainer(playerInventory);
     }
 
-    private void buildBlockEntityContainer(Inventory playerInventory) {
-        this.addSlot(new ExtendedSlot(inventory, 6, 95, 55, stack -> stack.is(TagRegistry.CONTAINER)));
+    private void buildBlockEntityContainer(Inventory playerInventory, int detailedInputY) {
+        boolean detailed = DetailedTextures.enabled();
+        int inputX = detailed ? 26 : 30;
+        int inputY = detailed ? detailedInputY : 17;
+        int inputSpacing = detailed ? 19 : 18;
+
+        this.addSlot(new ExtendedSlot(inventory, 6, detailed ? 116 : 95, detailed ? 51 : 55, stack -> stack.is(TagRegistry.CONTAINER)));
 
         for (int row = 0; row < 2; row++) {
             for (int slot = 0; slot < 3; slot++) {
-                this.addSlot(new Slot(inventory, slot + row * 3, 30 + (slot * 18), 17 + (row * 18)));
+                this.addSlot(new Slot(inventory, slot + row * 3, inputX + slot * inputSpacing, inputY + row * inputSpacing));
             }
         }
 
-        this.addSlot(new OutputSlot(playerInventory.player, inventory, 7, 124, 28));
+        this.addSlot(new OutputSlot(playerInventory.player, inventory, 7, detailed ? 148 : 124, detailed ? 29 : 28));
     }
 
     private void buildPlayerContainer(Inventory playerInventory) {

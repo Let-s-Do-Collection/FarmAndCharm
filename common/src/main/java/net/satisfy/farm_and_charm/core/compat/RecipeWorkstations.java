@@ -1,7 +1,9 @@
 package net.satisfy.farm_and_charm.core.compat;
 
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.satisfy.farm_and_charm.client.gui.handler.CookingPotGuiHandler;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -20,7 +22,17 @@ public final class RecipeWorkstations {
 
     private static final Map<Type, List<Supplier<? extends ItemLike>>> WORKSTATIONS = new EnumMap<>(Type.class);
 
+    private static final List<Supplier<MenuType<CookingPotGuiHandler>>> COOKING_POT_MENUS = new ArrayList<>();
+
     private RecipeWorkstations() {
+    }
+
+    public static synchronized void addCookingPotMenu(Supplier<MenuType<CookingPotGuiHandler>> menu) {
+        COOKING_POT_MENUS.add(menu);
+    }
+
+    public static synchronized List<MenuType<CookingPotGuiHandler>> getCookingPotMenus() {
+        return COOKING_POT_MENUS.stream().map(Supplier::get).toList();
     }
 
     public static synchronized void add(Type type, Supplier<? extends ItemLike> workstation) {

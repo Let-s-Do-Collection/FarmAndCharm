@@ -1,0 +1,6 @@
+{
+  "parent": "farm_and_charm:block/stove_on",
+  "textures": {
+    "5": "farm_and_charm:block/stove_front_on_open"
+  }
+}

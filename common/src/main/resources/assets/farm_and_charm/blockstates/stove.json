@@ -13,7 +13,7 @@
       "y": 90
     },
     "facing=east,lit=true,open=true": {
-      "model": "farm_and_charm:block/stove_on",
+      "model": "farm_and_charm:block/stove_on_open",
       "y": 90
     },
     "facing=north,lit=false,open=false": {
@@ -26,7 +26,7 @@
       "model": "farm_and_charm:block/stove_on"
     },
     "facing=north,lit=true,open=true": {
-      "model": "farm_and_charm:block/stove_on"
+      "model": "farm_and_charm:block/stove_on_open"
     },
     "facing=south,lit=false,open=false": {
       "model": "farm_and_charm:block/stove",
@@ -41,7 +41,7 @@
       "y": 180
     },
     "facing=south,lit=true,open=true": {
-      "model": "farm_and_charm:block/stove_on",
+      "model": "farm_and_charm:block/stove_on_open",
       "y": 180
     },
     "facing=west,lit=false,open=false": {
@@ -57,7 +57,7 @@
       "y": 270
     },
     "facing=west,lit=true,open=true": {
-      "model": "farm_and_charm:block/stove_on",
+      "model": "farm_and_charm:block/stove_on_open",
       "y": 270
     }
   }

@@ -75,7 +75,7 @@ public class StoveBlock extends Block implements EntityBlock {
                 return InteractionResult.sidedSuccess(world.isClientSide());
             }
         }
-        if (canToggleDoor(world, pos, state, player, hit)) {
+        if (player.isSecondaryUseActive() && canToggleDoor(world, pos, state, player, hit)) {
             if (!world.isClientSide) {
                 setDoorOpen(world, pos, state, !state.getValue(OPEN), player);
             }
@@ -158,9 +158,8 @@ public class StoveBlock extends Block implements EntityBlock {
 
     public static boolean canToggleDoor(Level world, BlockPos pos, BlockState state, Player player, BlockHitResult hit) {
         return player.getMainHandItem().isEmpty()
-                && !player.isSecondaryUseActive()
+                && player.getOffhandItem().isEmpty()
                 && state.is(TagRegistry.STOVES_WITH_DOOR)
-                && !state.getValue(LIT)
                 && isDoorHit(pos, state, hit)
                 && world.getBlockEntity(pos) instanceof StoveBlockEntity stove
                 && !stove.isDoorBlocked();
@@ -207,10 +206,11 @@ public class StoveBlock extends Block implements EntityBlock {
         }
         final BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof StoveBlockEntity entity) {
-            if (world instanceof ServerLevel) {
+            if (world instanceof ServerLevel serverLevel) {
+                entity.removeExtensions(serverLevel);
                 Containers.dropContents(world, pos, entity);
-                entity.dropGrillItems((ServerLevel) world);
-                entity.dropExperience((ServerLevel) world, Vec3.atCenterOf(pos));
+                entity.dropGrillItems(serverLevel);
+                entity.dropExperience(serverLevel, Vec3.atCenterOf(pos));
             }
             world.updateNeighbourForOutputSignal(pos, this);
         }

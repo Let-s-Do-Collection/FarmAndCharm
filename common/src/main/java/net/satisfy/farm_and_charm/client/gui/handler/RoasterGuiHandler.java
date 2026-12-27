@@ -18,6 +18,7 @@ import net.satisfy.farm_and_charm.core.registry.ScreenhandlerTypeRegistry;
 import net.satisfy.farm_and_charm.core.registry.TagRegistry;
 import net.satisfy.farm_and_charm.core.recipe.RoasterRecipe;
 import net.satisfy.farm_and_charm.core.registry.RecipeTypeRegistry;
+import net.satisfy.foundation.DetailedTextures;
 import net.satisfy.foundation.recipe.book.StationRecipeBookMenu;
 import org.jetbrains.annotations.NotNull;
 
@@ -47,15 +48,20 @@ public class RoasterGuiHandler extends AbstractContainerMenu implements StationR
     }
 
     private void buildBlockEntityContainer(Inventory playerInventory) {
-        this.addSlot(new ExtendedSlot(inventory, 6, 95, 55, stack -> stack.is(TagRegistry.CONTAINER)));
+        boolean detailed = DetailedTextures.enabled();
+        int inputX = detailed ? 26 : 30;
+        int inputY = detailed ? 16 : 17;
+        int inputSpacing = detailed ? 19 : 18;
+
+        this.addSlot(new ExtendedSlot(inventory, 6, detailed ? 116 : 95, detailed ? 51 : 55, stack -> stack.is(TagRegistry.CONTAINER)));
 
         for (int row = 0; row < 2; row++) {
             for (int slot = 0; slot < 3; slot++) {
-                this.addSlot(new Slot(inventory, slot + row * 3, 30 + (slot * 18), 17 + (row * 18)));
+                this.addSlot(new Slot(inventory, slot + row * 3, inputX + slot * inputSpacing, inputY + row * inputSpacing));
             }
         }
 
-        this.addSlot(new OutputSlot(playerInventory.player, inventory, 7, 124, 28));
+        this.addSlot(new OutputSlot(playerInventory.player, inventory, 7, detailed ? 148 : 124, detailed ? 29 : 28));
     }
 
     private void buildPlayerContainer(Inventory playerInventory) {

@@ -7,7 +7,6 @@ import net.minecraft.world.inventory.Slot;
 import net.satisfy.farm_and_charm.client.gui.handler.CookingPotGuiHandler;
 import net.satisfy.farm_and_charm.core.compat.jei.category.CookingPotCategory;
 import net.satisfy.farm_and_charm.core.recipe.CookingPotRecipe;
-import net.satisfy.farm_and_charm.core.registry.ScreenhandlerTypeRegistry;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -22,7 +21,7 @@ public class CookingPotTransferInfo implements IRecipeTransferInfo<CookingPotGui
 
     @Override
     public @NotNull Optional<MenuType<CookingPotGuiHandler>> getMenuType() {
-        return Optional.of(ScreenhandlerTypeRegistry.COOKING_POT_SCREEN_HANDLER.get());
+        return Optional.empty();
     }
 
     @Override

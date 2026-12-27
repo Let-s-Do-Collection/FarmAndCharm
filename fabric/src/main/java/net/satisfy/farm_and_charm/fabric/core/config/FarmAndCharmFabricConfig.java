@@ -184,12 +184,6 @@ public class FarmAndCharmFabricConfig implements ConfigData {
 
         @ConfigEntry.Gui.Tooltip
         public boolean showStoveInfo = true;
-
-        @ConfigEntry.Gui.Tooltip
-        public boolean showCookingPotInfo = true;
-
-        @ConfigEntry.Gui.Tooltip
-        public boolean showRoasterInfo = true;
     }
 
     public static class EffectsSettings {

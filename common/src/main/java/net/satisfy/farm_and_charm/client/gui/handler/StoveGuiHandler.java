@@ -15,12 +15,18 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.satisfy.farm_and_charm.core.registry.ScreenhandlerTypeRegistry;
 import net.satisfy.farm_and_charm.core.registry.RecipeTypeRegistry;
+import net.satisfy.foundation.DetailedTextures;
 import net.satisfy.foundation.recipe.book.StationRecipeBookMenu;
 import org.jetbrains.annotations.NotNull;
 
 public class StoveGuiHandler extends AbstractContainerMenu implements StationRecipeBookMenu {
     private static final int OUTPUT_SLOT = 0;
+    private static final int FUEL_X = 42;
+    private static final int DETAILED_FUEL_X = 51;
     private static final int[] INPUT_SLOTS = {1, 2, 3};
+    private static final int[] INPUT_X = {29, 47, 65};
+    private static final int[] DETAILED_INPUT_X = {31, 52, 72};
+    private static final int INPUT_Y = 18;
 
     private final Container inventory;
     public final ContainerData propertyDelegate;
@@ -45,13 +51,15 @@ public class StoveGuiHandler extends AbstractContainerMenu implements StationRec
     }
 
     private void buildBlockEntityContainer(Inventory playerInventory) {
-        this.addSlot(new OutputSlot(playerInventory.player, inventory, 0, 126, 42));
+        boolean detailed = DetailedTextures.enabled();
+        this.addSlot(new OutputSlot(playerInventory.player, inventory, 0, detailed ? 148 : 126, detailed ? 29 : 42));
 
-        this.addSlot(new ExtendedSlot(inventory, 1, 29, 18));
-        this.addSlot(new ExtendedSlot(inventory, 2, 47, 18));
-        this.addSlot(new ExtendedSlot(inventory, 3, 65, 18));
+        int[] inputX = detailed ? DETAILED_INPUT_X : INPUT_X;
+        for (int i = 0; i < INPUT_SLOTS.length; i++) {
+            this.addSlot(new ExtendedSlot(inventory, INPUT_SLOTS[i], inputX[i], INPUT_Y));
+        }
 
-        this.addSlot(new ExtendedSlot(inventory, 4, 42, 48, StoveGuiHandler::isFuel));
+        this.addSlot(new ExtendedSlot(inventory, 4, detailed ? DETAILED_FUEL_X : FUEL_X, 48, StoveGuiHandler::isFuel));
 
     }
 

@@ -143,14 +143,6 @@ public class PlatformHelperImpl {
         return FarmAndCharmNeoForgeConfig.showStoveInfo;
     }
 
-    public static boolean showCookingPotInfo() {
-        return FarmAndCharmNeoForgeConfig.showCookingPotInfo;
-    }
-
-    public static boolean showRoasterInfo() {
-        return FarmAndCharmNeoForgeConfig.showRoasterInfo;
-    }
-
     public static int getIronCleaverChops() {
         return FarmAndCharmNeoForgeConfig.ironCleaverChops;
     }

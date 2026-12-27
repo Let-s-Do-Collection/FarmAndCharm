@@ -64,7 +64,8 @@ public class FarmAndCharmEmiPlugin implements EmiPlugin {
     private static final int ROW_ARROW_X = 34;
     private static final int ROW_OUTPUT_X = 64;
     private static final int ROW_Y = 6;
-    private static final ResourceLocation CRAFTING_BOWL_TEXTURE = FarmAndCharm.identifier("textures/gui/crafting_bowl.png");
+    private static final int BOWL_INPUT_X = (SIMPLE_WIDTH - 90) / 2;
+    private static final int BOWL_INPUT_Y = (SIMPLE_HEIGHT - 2 * RecipeViewerLayout.SLOT) / 2;
 
     @Override
     public void register(EmiRegistry registry) {
@@ -99,6 +100,7 @@ public class FarmAndCharmEmiPlugin implements EmiPlugin {
         registry.addWorkstation(LOG_STRIPPING, EmiStack.of(Items.IRON_AXE));
 
         registry.addRecipeHandler(ScreenhandlerTypeRegistry.COOKING_POT_SCREEN_HANDLER.get(), new FarmAndCharmEmiRecipeHandler<>(COOKING_POT, 1, 6, 0, 8));
+        RecipeWorkstations.getCookingPotMenus().forEach(menu -> registry.addRecipeHandler(menu, new FarmAndCharmEmiRecipeHandler<>(COOKING_POT, 1, 6, 0, 8)));
         registry.addRecipeHandler(ScreenhandlerTypeRegistry.ROASTER_SCREEN_HANDLER.get(), new FarmAndCharmEmiRecipeHandler<>(ROASTER, 1, 6, 0, 8));
         registry.addRecipeHandler(ScreenhandlerTypeRegistry.STOVE_SCREEN_HANDLER.get(), new FarmAndCharmEmiRecipeHandler<>(STOVE, 1, 3, -1, 5));
 
@@ -205,13 +207,14 @@ public class FarmAndCharmEmiPlugin implements EmiPlugin {
         CraftingBowlRecipe recipe = holder.value();
         List<EmiIngredient> inputs = ingredients(recipe.getIngredients());
         EmiStack output = EmiStack.of(recipe.getResultItem(access));
-        int[][] positions = {{50, 25}, {50, 43}, {32, 25}, {32, 43}};
-        return new FarmAndCharmEmiRecipe(DOUGHING, holder.id(), 176, 85, inputs, List.of(output), (self, widgets) -> {
-            widgets.addTexture(CRAFTING_BOWL_TEXTURE, 0, 0, 176, 85, 0, 0);
-            for (int i = 0; i < inputs.size() && i < positions.length; i++) {
-                widgets.addSlot(inputs.get(i), positions[i][0] - 1, positions[i][1] - 1).drawBack(false);
+        return new FarmAndCharmEmiRecipe(DOUGHING, holder.id(), SIMPLE_WIDTH, SIMPLE_HEIGHT, inputs, List.of(output), (self, widgets) -> {
+            for (int i = 0; i < 4; i++) {
+                int x = BOWL_INPUT_X + i % 2 * RecipeViewerLayout.SLOT;
+                int y = BOWL_INPUT_Y + i / 2 * RecipeViewerLayout.SLOT;
+                widgets.addSlot(i < inputs.size() ? inputs.get(i) : EmiStack.EMPTY, x, y);
             }
-            widgets.addSlot(output, 109, 34).drawBack(false).recipeContext(self);
+            arrow(widgets, BOWL_INPUT_X + 42, SIMPLE_ROW_Y + 1);
+            widgets.addSlot(output, BOWL_INPUT_X + 72, SIMPLE_ROW_Y).recipeContext(self);
         });
     }
 

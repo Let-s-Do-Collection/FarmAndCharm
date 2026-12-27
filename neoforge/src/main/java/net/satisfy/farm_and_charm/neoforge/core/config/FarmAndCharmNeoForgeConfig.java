@@ -50,8 +50,6 @@ public class FarmAndCharmNeoForgeConfig {
     public static final ModConfigSpec.BooleanValue SHOW_WATER_SPRINKLER_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_SCARECROW_INFO;
     public static final ModConfigSpec.BooleanValue SHOW_STOVE_INFO;
-    public static final ModConfigSpec.BooleanValue SHOW_COOKING_POT_INFO;
-    public static final ModConfigSpec.BooleanValue SHOW_ROASTER_INFO;
     public static final ModConfigSpec.BooleanValue INFO_TOOLTIPS_NEED_DUNGAREES;
     public static final ModConfigSpec.IntValue CHICKEN_EFFECT_TICK_INTERVAL;
     public static final ModConfigSpec.IntValue CHICKEN_EFFECT_EGG_CHANCE;
@@ -163,8 +161,6 @@ public class FarmAndCharmNeoForgeConfig {
     public static boolean showWaterSprinklerInfo = true;
     public static boolean showScarecrowInfo = true;
     public static boolean showStoveInfo = true;
-    public static boolean showCookingPotInfo = true;
-    public static boolean showRoasterInfo = true;
     public static boolean infoTooltipsNeedDungarees = false;
     public static int chickenEffectTickInterval = 120;
     public static int chickenEffectEggChance = 20;
@@ -290,8 +286,6 @@ public class FarmAndCharmNeoForgeConfig {
         SHOW_WATER_SPRINKLER_INFO = builder.comment("Shows an info tooltip when looking at the water sprinkler.").define("showWaterSprinklerInfo", true);
         SHOW_SCARECROW_INFO = builder.comment("Shows an info tooltip when looking at the scarecrow.").define("showScarecrowInfo", true);
         SHOW_STOVE_INFO = builder.comment("Shows an info tooltip when looking at food on the stove.").define("showStoveInfo", true);
-        SHOW_COOKING_POT_INFO = builder.comment("Shows an info tooltip when looking at the cooking pot.").define("showCookingPotInfo", true);
-        SHOW_ROASTER_INFO = builder.comment("Shows an info tooltip when looking at the roaster.").define("showRoasterInfo", true);
         INFO_TOOLTIPS_NEED_DUNGAREES = builder.comment("Info tooltips only show while wearing Dungarees.").define("needDungarees", false);
         builder.pop();
 
@@ -440,8 +434,6 @@ public class FarmAndCharmNeoForgeConfig {
         showWaterSprinklerInfo = SHOW_WATER_SPRINKLER_INFO.get();
         showScarecrowInfo = SHOW_SCARECROW_INFO.get();
         showStoveInfo = SHOW_STOVE_INFO.get();
-        showCookingPotInfo = SHOW_COOKING_POT_INFO.get();
-        showRoasterInfo = SHOW_ROASTER_INFO.get();
         infoTooltipsNeedDungarees = INFO_TOOLTIPS_NEED_DUNGAREES.get();
         chickenEffectTickInterval = CHICKEN_EFFECT_TICK_INTERVAL.get();
         chickenEffectEggChance = CHICKEN_EFFECT_EGG_CHANCE.get();

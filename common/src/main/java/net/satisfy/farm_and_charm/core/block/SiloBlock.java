@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.satisfy.farm_and_charm.core.block.entity.SiloBlockEntity;
 import net.satisfy.farm_and_charm.core.recipe.SiloRecipe;
@@ -45,7 +46,9 @@ import net.satisfy.farm_and_charm.core.util.ConnectivityHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class SiloBlock extends FacingBlock implements EntityBlock, WorldlyContainerHolder {
@@ -54,6 +57,17 @@ public class SiloBlock extends FacingBlock implements EntityBlock, WorldlyContai
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
     static final VoxelShape CAMPFIRE_SMOKE_CLIP = Block.box(0, 4, 0, 16, 16, 16);
+    private static final VoxelShape BASE = Block.box(0, 0, 0, 16, 12, 16);
+    private static final Map<Shape, VoxelShape> WALL_SHAPES = new EnumMap<>(Shape.class);
+    private static final Map<Shape, VoxelShape> BASE_SHAPES = new EnumMap<>(Shape.class);
+
+    static {
+        for (Shape shape : Shape.values()) {
+            VoxelShape wall = Block.box(shape.west ? 1 : 0, 0, shape.north ? 1 : 0, shape.east ? 15 : 16, 16, shape.south ? 15 : 16);
+            WALL_SHAPES.put(shape, wall);
+            BASE_SHAPES.put(shape, Shapes.or(BASE, wall));
+        }
+    }
 
     public SiloBlock(Properties settings) {
         super(settings);
@@ -184,6 +198,21 @@ public class SiloBlock extends FacingBlock implements EntityBlock, WorldlyContai
     }
 
     @Override
+    public @NotNull VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        boolean bottom = state.getValue(BOTTOM);
+        if (bottom && state.getValue(TOP) || isCenter(state, world, pos))
+            return Shapes.block();
+        return (bottom ? BASE_SHAPES : WALL_SHAPES).get(state.getValue(SHAPE));
+    }
+
+    private static boolean isCenter(BlockState state, BlockGetter world, BlockPos pos) {
+        if (state.getValue(SHAPE) != Shape.NONE)
+            return false;
+        BlockState north = world.getBlockState(pos.north());
+        return north.is(state.getBlock()) && north.getValue(SHAPE) == Shape.NORTH;
+    }
+
+    @Override
     public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         if (context == CollisionContext.empty())
             return CAMPFIRE_SMOKE_CLIP;
@@ -253,7 +282,27 @@ public class SiloBlock extends FacingBlock implements EntityBlock, WorldlyContai
     }
 
     public enum Shape implements StringRepresentable {
-        NONE, NORTH, NORTH_EAST, EAST, SOUTH_EAST, SOUTH, SOUTH_WEST, WEST, NORTH_WEST;
+        NONE(true, true, true, true),
+        NORTH(true, false, false, false),
+        NORTH_EAST(true, true, false, false),
+        EAST(false, true, false, false),
+        SOUTH_EAST(false, true, true, false),
+        SOUTH(false, false, true, false),
+        SOUTH_WEST(false, false, true, true),
+        WEST(false, false, false, true),
+        NORTH_WEST(true, false, false, true);
+
+        private final boolean north;
+        private final boolean east;
+        private final boolean south;
+        private final boolean west;
+
+        Shape(boolean north, boolean east, boolean south, boolean west) {
+            this.north = north;
+            this.east = east;
+            this.south = south;
+            this.west = west;
+        }
 
         @Override
         public @NotNull String getSerializedName() {

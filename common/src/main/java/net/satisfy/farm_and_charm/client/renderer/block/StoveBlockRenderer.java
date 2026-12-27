@@ -15,12 +15,19 @@ import net.satisfy.farm_and_charm.core.block.StoveBlock;
 import net.satisfy.farm_and_charm.core.block.entity.StoveBlockEntity;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @SuppressWarnings("unused")
 public class StoveBlockRenderer implements BlockEntityRenderer<StoveBlockEntity> {
     private static final float FLIP_TICKS = 10.0F;
+    private static final List<StoveRenderLayer> LAYERS = new CopyOnWriteArrayList<>();
 
     public StoveBlockRenderer(Context context) {
+    }
+
+    public static void addLayer(StoveRenderLayer layer) {
+        LAYERS.add(layer);
     }
 
     @Override
@@ -38,6 +45,8 @@ public class StoveBlockRenderer implements BlockEntityRenderer<StoveBlockEntity>
         renderSlots(blockEntity, poseStack, baseOffset, directionOffset, inputSlotOffset, bufferSource);
 
         renderOutput(blockEntity, poseStack, baseOffset, directionOffset, bufferSource);
+
+        LAYERS.forEach(layer -> layer.render(blockEntity, poseStack, bufferSource));
 
         renderGrill(blockEntity, partialTicks, poseStack, bufferSource);
     }

@@ -11,7 +11,6 @@ import net.satisfy.farm_and_charm.core.event.VanillaItemPlacements;
 import net.satisfy.farm_and_charm.core.network.PacketHandler;
 import net.satisfy.farm_and_charm.core.registry.*;
 import net.satisfy.farm_and_charm.core.util.CartInteractionHooks;
-import net.satisfy.farm_and_charm.core.util.CookingInfo;
 import net.satisfy.foundation.rarity.FoundationRarities;
 import net.satisfy.foundation.rarity.FoundationRarity;
 import net.satisfy.foundation.entity.equipment.ZombieEquipment;
@@ -42,7 +41,6 @@ public class FarmAndCharm {
         PacketHandler.init();
         CartInteractionHooks.init();
         CleaverEvents.init();
-        CookingInfo.init();
         LifecycleEvent.SETUP.register(FarmAndCharm::registerRarities);
     }
 

@@ -1,6 +1,7 @@
 package net.satisfy.farm_and_charm.core.block.entity;
 
-import net.satisfy.farm_and_charm.core.util.CookingInfo;
+import net.satisfy.farm_and_charm.core.extension.CookingPotExtension;
+import net.satisfy.farm_and_charm.core.extension.ExtensionRegistry;
 import net.satisfy.farm_and_charm.core.util.StoredExperience;
 import net.satisfy.foundation.menu.ExperienceSource;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -48,13 +52,13 @@ import net.satisfy.foundation.util.ImplementedInventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTicker<CookingPotBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource, Container, CookingInfo.Source {
+public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTicker<CookingPotBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource, Container {
+    public static final ExtensionRegistry<CookingPotBlockEntity, CookingPotExtension> EXTENSIONS = new ExtensionRegistry<>();
     private static final int FIRST_INGREDIENT_SLOT = 0;
     private static final int LAST_INGREDIENT_SLOT = 5;
     private static final int CONTAINER_SLOT = 6;
@@ -66,6 +70,7 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
     private final StoredExperience experience = new StoredExperience();
     private boolean isBeingBurned;
     private UUID ownerUuid;
+    private final List<CookingPotExtension> extensions = EXTENSIONS.create(this);
     private final ContainerData delegate = new ContainerData() {
         public int get(int index) {
             return switch (index) {
@@ -95,6 +100,16 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
 
     protected CookingPotBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    @Nullable
+    public <T extends CookingPotExtension> T getExtension(Class<T> type) {
+        for (CookingPotExtension extension : extensions) {
+            if (type.isInstance(extension)) {
+                return type.cast(extension);
+            }
+        }
+        return null;
     }
 
     protected BooleanProperty getLitProperty() {
@@ -147,6 +162,7 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
         if (tag.hasUUID("OwnerUUID")) {
             ownerUuid = tag.getUUID("OwnerUUID");
         }
+        extensions.forEach(extension -> extension.load(tag, provider));
     }
 
     @Override
@@ -159,6 +175,27 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
         if (ownerUuid != null) {
             tag.putUUID("OwnerUUID", ownerUuid);
         }
+        extensions.forEach(extension -> extension.save(tag, provider));
+    }
+
+    public void syncExtensions() {
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return extensions.isEmpty() ? super.getUpdatePacket() : ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag tag = super.getUpdateTag(provider);
+        extensions.forEach(extension -> extension.save(tag, provider));
+        return tag;
     }
 
     public boolean isBeingBurned() {
@@ -197,6 +234,7 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
         ItemStack outputSlotStack = getItem(OUTPUT_SLOT);
         int room = recipeOutput.getMaxStackSize() - outputSlotStack.getCount() - recipeOutput.getCount();
         recipeOutput.grow(Math.max(0, Math.min(getExtraOutputCount(recipeOutput), room)));
+        int cooked = recipeOutput.getCount();
 
         if (outputSlotStack.isEmpty()) {
             setItem(OUTPUT_SLOT, recipeOutput);
@@ -257,6 +295,7 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
             }
         }
 
+        extensions.forEach(extension -> extension.onCooked(getItem(OUTPUT_SLOT), cooked));
         setChanged();
     }
 
@@ -307,29 +346,10 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
                 IngredientEffects.addEffect(outputStack, new Pair<>(inst, 1.0f));
             }
         }
+        for (CookingPotExtension extension : extensions) {
+            outputStack = extension.modifyResult(outputStack, getItem(OUTPUT_SLOT));
+        }
         return outputStack;
-    }
-
-    @Override
-    public CookingInfo getCookingInfo() {
-        if (level == null) throw new IllegalStateException("Null world not allowed");
-        List<ItemStack> contents = new ArrayList<>();
-        boolean hasIngredients = false;
-        for (int slot = FIRST_INGREDIENT_SLOT; slot <= CONTAINER_SLOT; slot++) {
-            if (getItem(slot).isEmpty()) continue;
-            contents.add(getItem(slot));
-            hasIngredients |= slot != CONTAINER_SLOT;
-        }
-        ItemStack result = ItemStack.EMPTY;
-        ItemStack missingContainer = ItemStack.EMPTY;
-        CookingPotRecipe recipe = hasIngredients ? getRecipe(level.getRecipeManager().getAllRecipesFor(RecipeTypeRegistry.COOKING_POT_RECIPE_TYPE.get()), inventory) : null;
-        if (recipe != null) {
-            result = generateOutputItem(recipe, level.registryAccess());
-            if (recipe.isContainerRequired() && !getItem(CONTAINER_SLOT).is(recipe.getContainerItem().getItem())) {
-                missingContainer = recipe.getContainerItem();
-            }
-        }
-        return new CookingInfo(hasIngredients ? contents : List.of(), getItem(OUTPUT_SLOT), result, missingContainer, isBeingBurned(), cookingTime, recipe != null ? recipe.getCookingTime() : cookingTimeTotal);
     }
 
     public boolean hasOutputItem() {
@@ -337,7 +357,8 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
     }
 
     public void tick(Level world, BlockPos pos, BlockState state, CookingPotBlockEntity blockEntity) {
-        if (world.isClientSide()) return;
+        if (!(world instanceof ServerLevel serverLevel)) return;
+        extensions.forEach(extension -> extension.tick(serverLevel));
         boolean wasBeingBurned = isBeingBurned;
         isBeingBurned = isBeingBurned();
         if (wasBeingBurned != isBeingBurned || state.getValue(getLitProperty()) != isBeingBurned) {
@@ -458,6 +479,10 @@ public class CookingPotBlockEntity extends BlockEntity implements BlockEntityTic
     @Nullable
     public AbstractContainerMenu createMenu(int syncId, Inventory inv, Player player) {
         ownerUuid = player.getUUID();
-        return new CookingPotGuiHandler(syncId, inv, this, delegate);
+        return createCookingMenu(syncId, inv, delegate);
+    }
+
+    protected AbstractContainerMenu createCookingMenu(int syncId, Inventory inv, ContainerData data) {
+        return new CookingPotGuiHandler(syncId, inv, this, data);
     }
 }

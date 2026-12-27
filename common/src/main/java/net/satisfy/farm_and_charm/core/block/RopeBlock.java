@@ -108,12 +108,6 @@ public class RopeBlock extends Block {
         boolean up = canConnectTo(level, pos.above(), Direction.DOWN);
         boolean down = canConnectTo(level, pos.below(), Direction.UP);
 
-        boolean belowClimbingCrop = level.getBlockState(pos.below()).getBlock() instanceof ClimbingCropBlock;
-        if (belowClimbingCrop) {
-            down = true;
-            up = true;
-        }
-
         boolean hasHorizontal = north || south || east || west;
         boolean isCorner = (north || south) && (east || west);
         boolean hasVertical = up || down;
@@ -144,9 +138,6 @@ public class RopeBlock extends Block {
             if (direction == Direction.UP) {
                 boolean topSupport = neighbor.isFaceSturdy(level, neighborPos, Direction.DOWN);
                 state = state.setValue(SUPPORTING_ROPE_KNOT, topSupport);
-            }
-            if (direction == Direction.DOWN && neighbor.getBlock() instanceof ClimbingCropBlock) {
-                state = state.setValue(DOWN, true).setValue(UP, true);
             }
 
             boolean north = state.getValue(NORTH);

@@ -148,14 +148,6 @@ public class PlatformHelperImpl {
         return config().infoTooltips.showStoveInfo;
     }
 
-    public static boolean showCookingPotInfo() {
-        return config().infoTooltips.showCookingPotInfo;
-    }
-
-    public static boolean showRoasterInfo() {
-        return config().infoTooltips.showRoasterInfo;
-    }
-
     public static int getIronCleaverChops() {
         return config().kitchen.ironCleaverChops;
     }

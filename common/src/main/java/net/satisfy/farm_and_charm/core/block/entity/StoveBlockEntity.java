@@ -42,6 +42,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.satisfy.farm_and_charm.client.gui.handler.StoveGuiHandler;
 import net.satisfy.farm_and_charm.core.block.StoveBlock;
+import net.satisfy.farm_and_charm.core.extension.ExtensionRegistry;
+import net.satisfy.farm_and_charm.core.extension.StoveExtension;
 import net.satisfy.foundation.food.IngredientEffectCarrier;
 import net.satisfy.foundation.food.PlaceableIngredientEffectFoodItem;
 import net.satisfy.foundation.food.IngredientEffects;
@@ -60,6 +62,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<StoveBlockEntity>, ImplementedInventory, MenuProvider, ExperienceSource {
+    public static final ExtensionRegistry<StoveBlockEntity, StoveExtension> EXTENSIONS = new ExtensionRegistry<>();
     public static final int TOTAL_COOKING_TIME = StoveRecipe.DEFAULT_COOKING_TIME;
     public static final int GRILL_SLOTS = 4;
     protected static final int[] INGREDIENT_SLOTS = {1, 2, 3};
@@ -67,6 +70,7 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
     protected int burnTimeTotal;
     protected int cookTime;
     protected int cookTimeTotal;
+    private final List<StoveExtension> extensions = EXTENSIONS.create(this);
     private UUID ownerUuid;
     private boolean manuallyExtinguished;
     private final ContainerData propertyDelegate = new ContainerData() {
@@ -108,6 +112,16 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
     public StoveBlockEntity(BlockPos pos, BlockState state) {
         super(EntityTypeRegistry.STOVE_BLOCK_ENTITY.get(), pos, state);
         this.inventory = NonNullList.withSize(5, ItemStack.EMPTY);
+    }
+
+    @Nullable
+    public <T extends StoveExtension> T getExtension(Class<T> type) {
+        for (StoveExtension extension : extensions) {
+            if (type.isInstance(extension)) {
+                return type.cast(extension);
+            }
+        }
+        return null;
     }
 
     public int[] getIngredientSlots() {
@@ -171,6 +185,7 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
             this.grillTotal[slot] = slot < total.length ? total[slot] : 0;
             this.grillFlipStart[slot] = slot < flip.length ? flip[slot] : 0L;
         }
+        this.extensions.forEach(extension -> extension.load(compoundTag, provider));
     }
 
     @Override
@@ -191,6 +206,7 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
             compoundTag.putUUID("Owner", this.ownerUuid);
         }
         ContainerHelper.saveAllItems(compoundTag, this.inventory, provider);
+        this.extensions.forEach(extension -> extension.save(compoundTag, provider));
     }
 
     protected boolean isBurning() {
@@ -255,7 +271,11 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
     }
 
     public boolean isDoorBlocked() {
-        return false;
+        return this.extensions.stream().anyMatch(StoveExtension::blocksDoor);
+    }
+
+    public void removeExtensions(ServerLevel level) {
+        this.extensions.forEach(extension -> extension.onStoveRemoved(level));
     }
 
     public boolean isGrillFree() {
@@ -421,6 +441,7 @@ public class StoveBlockEntity extends BlockEntity implements BlockEntityTicker<S
 
         assert level != null;
 
+        this.extensions.forEach(extension -> extension.tick((ServerLevel) world));
         this.tickGrill((ServerLevel) world);
 
         RecipeManager recipeManager = world.getRecipeManager();

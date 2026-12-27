@@ -66,7 +66,7 @@ All textures are original Farm & Charm artwork.
 
 <p align="center">
   <a href="https://lets-do.ch/mods/" target="_blank" rel="noopener noreferrer">
-    <img src="https://github.com/Let-s-Do-Collection/Let-s-Do-Collection/raw/main/LOGO.png?raw=true" width="420" alt="The Let’s Do Collection">
+    <img src="https://lets-do.ch/assets/mod-logos/the_lets_do_collection.webp" width="420" alt="The Let’s Do Collection">
   </a>
 </p>
 

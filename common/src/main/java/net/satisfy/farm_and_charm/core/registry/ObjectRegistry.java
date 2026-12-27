@@ -246,12 +246,6 @@ public class ObjectRegistry {
                 .build());
     }
 
-    private static RegistrySupplier<Block> registerBlockWithItem(String blockName, String itemName, Supplier<Block> blockSupplier) {
-        RegistrySupplier<Block> block = registerWithoutItem(blockName, blockSupplier);
-        registerItem(itemName, () -> new PlaceableEffectFoodItem(block.get(), getFoodItemSettings(7, 0.7f, MobEffectRegistry.SUSTENANCE, 3600)));
-        return block;
-    }
-
     private static Item.Properties getFoodItemSettings(int nutrition, float saturationMod, Holder<MobEffect> effect, int duration, boolean fast) {
         return getSettings().food(createFood(nutrition, saturationMod, effect, duration, true, fast));
     }

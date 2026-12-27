@@ -102,6 +102,7 @@ modrinth {
     gameVersions = [rootProject.minecraft_version]
     loaders = ["fabric"]
     uploadFile = remapJar
+    syncBodyFrom = rootProject.file("readme.md").text
 
     additionalFiles = [tasks.sourcesJar.archiveFile]
 

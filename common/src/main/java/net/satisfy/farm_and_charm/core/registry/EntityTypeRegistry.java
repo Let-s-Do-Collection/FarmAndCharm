@@ -1,6 +1,5 @@
 package net.satisfy.farm_and_charm.core.registry;
 
-import net.satisfy.foundation.food.IngredientEffectFoodBlockEntity;
 import net.satisfy.foundation.storage.StorageBlockEntity;
 import net.satisfy.farm_and_charm.core.block.entity.FarmAndCharmStorageBlockEntity;
 import dev.architectury.registry.registries.DeferredRegister;
@@ -13,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.satisfy.farm_and_charm.FarmAndCharm;
 import net.satisfy.farm_and_charm.core.block.entity.*;
-import net.satisfy.foundation.seat.ChairEntity;
 import net.satisfy.farm_and_charm.core.entity.PlowCartEntity;
 import net.satisfy.farm_and_charm.core.entity.RottenTomatoEntity;
 import net.satisfy.farm_and_charm.core.entity.SeederCartEntity;

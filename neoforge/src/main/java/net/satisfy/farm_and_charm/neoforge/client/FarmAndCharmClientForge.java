@@ -14,16 +14,7 @@ import net.satisfy.farm_and_charm.client.FarmAndCharmClient;
 import net.satisfy.farm_and_charm.client.gui.CookingPotGui;
 import net.satisfy.farm_and_charm.client.gui.RoasterGui;
 import net.satisfy.farm_and_charm.client.gui.StoveGui;
-import net.satisfy.foundation.particle.DyeSplashParticle;
-import net.satisfy.foundation.particle.FeatherParticle;
-import net.satisfy.foundation.particle.FireflyParticle;
-import net.satisfy.foundation.particle.SoupBubbleParticle;
-import net.satisfy.foundation.particle.SoupCookingBubbleParticle;
-import net.satisfy.foundation.particle.SoupSteamParticle;
-import net.satisfy.foundation.particle.WaterDripParticle;
-import net.satisfy.foundation.particle.WaterSplashParticle;
 import net.satisfy.farm_and_charm.core.registry.ObjectRegistry;
-import net.satisfy.foundation.registry.FoundationParticles;
 import net.satisfy.farm_and_charm.core.registry.ScreenhandlerTypeRegistry;
 
 @SuppressWarnings("removal")

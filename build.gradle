@@ -85,6 +85,7 @@ allprojects {
 tasks.register("publishModrinth") {
     group = "publishing"
     dependsOn([":fabric", ":neoforge"].collect { path -> project(path).tasks.matching { it.name == "modrinth" } })
+    dependsOn ":fabric:modrinthSyncBody"
 }
 
 tasks.register("publishCurseForge") {

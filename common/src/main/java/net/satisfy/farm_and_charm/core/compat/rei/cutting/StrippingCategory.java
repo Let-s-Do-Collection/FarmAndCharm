@@ -11,7 +11,6 @@ import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 import net.satisfy.foundation.compat.RecipeViewerLayout;
-import net.satisfy.farm_and_charm.core.util.Strippables;
 
 import java.util.ArrayList;
 import java.util.List;

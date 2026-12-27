@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.satisfy.farm_and_charm.FarmAndCharm;
 
@@ -30,18 +29,6 @@ public final class ArmorMaterialRegistry {
             }),
             () -> Ingredient.of(ItemTags.WOOL)
     );
-
-    public static final Holder<ArmorMaterial> JEWELRY = register(
-            "jewelry",
-            Util.make(new EnumMap<>(ArmorItem.Type.class), m -> {
-                m.put(ArmorItem.Type.BOOTS, 1);
-                m.put(ArmorItem.Type.LEGGINGS, 1);
-                m.put(ArmorItem.Type.CHESTPLATE, 1);
-                m.put(ArmorItem.Type.HELMET, 1);
-            }),
-            () -> Ingredient.of(Items.GOLD_INGOT)
-    );
-
 
     private static final Map<String, Holder<ArmorMaterial>> CACHE = new HashMap<>();
 

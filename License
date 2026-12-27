@@ -4,7 +4,21 @@ Copyright (c) 2024-2026 Satisfy
 
 This applies to all files within this repository, including source code, assets and data.
 
-No part of this project may be copied, modified, redistributed or reuploaded without prior written permission from the copyright holder.
+No part of this project may be copied, modified, redistributed or reuploaded without prior written permission from the copyright holder, except as allowed for addons below.
+
+ADDONS
+
+An addon is a separate mod that lists Farm & Charm as a required dependency and does not run without it.
+
+Addons may use, copy and modify the source code, textures, models, sounds, data and other files of Farm & Charm, and may be published with them, including their source code. No further permission is needed.
+
+This applies under these conditions:
+
+- Farm & Charm is a required dependency of the addon, both in the mod itself and on every page where it is offered for download.
+- The addon does not include or replace Farm & Charm as a whole.
+- Files taken from Farm & Charm stay under this license. They may not be used in projects that do not require Farm & Charm.
+
+This permission only covers the files of Farm & Charm. Other Let's Do mods have their own license.
 
 This project is only distributed through its official pages on Modrinth and CurseForge:
 

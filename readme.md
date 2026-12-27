@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="https://lets-do.ch/assets/mod-logos/farm_and_charm.webp" width="60%" alt="Farm & Charm">
-</p>
+![Farm & Charm](https://lets-do.ch/assets/mod-logos/farm_and_charm.webp?v=4)
 
 <p align="center">
   <strong>Advanced Agriculture & Farmhouse Cuisine</strong><br>
@@ -64,7 +62,7 @@ All textures are original Farm & Charm artwork.
 
 <br><br>
 
-## The Let’s Do Collection
+<h2 align="center">The Let’s Do Collection</h2>
 
 <p align="center">
   <a href="https://lets-do.ch/mods/" target="_blank" rel="noopener noreferrer">
@@ -74,10 +72,10 @@ All textures are original Farm & Charm artwork.
 
 <br><br>
 
-## Support & Community
+<h2 align="center">Support &amp; Community</h2>
 
 <p align="center">
   <a href="https://github.com/Let-s-Do-Collection/Let-s-Do-Collection">GitHub</a> •
-  <a href="https://discord.gg/Jb2bgpYr">Discord</a> •
+  <a href="https://discord.gg/xa8DCaYFyq">Discord</a> •
   <a href="https://www.patreon.com/c/u78595058">Patreon</a>
 </p>
